@@ -16,7 +16,7 @@ export function personLd() {
     jobTitle: profile.role,
     description: profile.answer,
     email: `mailto:${profile.email}`,
-    worksFor: { "@type": "Organization", name: profile.employer },
+    worksFor: { "@type": "Organization", name: profile.employer, url: profile.employerUrl },
     alumniOf: [
       { "@type": "CollegeOrUniversity", name: "Universiti Teknologi MARA (UiTM)" },
       { "@type": "CollegeOrUniversity", name: "Yarmouk University" },
@@ -118,7 +118,7 @@ export function articleLd(a: Article) {
         keywords: a.keywords.join(", "),
         datePublished: a.published,
         dateModified: a.updated,
-        image: absoluteUrl("/opengraph-image"),
+        image: absoluteUrl(`/articles/${a.slug}/opengraph-image`),
         author: { "@type": "Person", "@id": PERSON_ID, name: profile.name, url: SITE_URL },
         ...(a.caseStudy ? { about: { "@id": `${absoluteUrl(`/projects/${a.caseStudy}`)}#work` } } : {}),
         isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID, url: SITE_URL, name: SITE_NAME },

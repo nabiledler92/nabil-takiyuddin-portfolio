@@ -7,6 +7,7 @@ export const profile = {
   name: "Nabil Takiyuddin",
   role: "MarTech & Analytics Manager",
   employer: "ReMotive Media",
+  employerUrl: "https://www.remotivemedia.com/",
   location: {
     locality: "Puchong",
     region: "Selangor",
