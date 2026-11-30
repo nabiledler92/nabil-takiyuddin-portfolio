@@ -325,6 +325,19 @@ export default function MmmBenchmarkArticle() {
                 PyMC-Marketing in about 60–90 seconds: roughly 5x faster, which matters when refitting often or running
                 many markets.
               </P>
+              <p className="max-w-3xl rounded-xl border border-line bg-cyan/5 px-4 py-3 text-sm leading-relaxed text-soft">
+                <span className="font-semibold text-ink">Could a spreadsheet do this?</span> I rebuilt the same model
+                from Google Sheets formulas (adstock, saturation, LINEST) and scored it on the same data. Tuned, it came
+                within about 3 points of both tools on easy data (13.4% error), but on the low-ROI channel it called a
+                money-losing channel profitable in 2 of 5 runs. The walkthrough and a free workbook:{" "}
+                <Link
+                  href="/articles/mmm-google-sheets"
+                  className="text-cyan underline decoration-line-strong underline-offset-4 hover:decoration-cyan"
+                >
+                  A marketing mix model in Google Sheets
+                </Link>
+                .
+              </p>
             </Section>
 
             <Section id="real" title="Then a real campaign: unmeasurable by design">

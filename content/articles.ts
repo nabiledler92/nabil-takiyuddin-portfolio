@@ -79,12 +79,40 @@ export const articles: Article[] = [
       "music marketing",
     ],
   },
+  {
+    slug: "mmm-google-sheets",
+    title: "A Marketing Mix Model in Google Sheets: How It Works, and Where Formulas Break",
+    shortTitle: "MMM in Google Sheets",
+    metaTitle: "Marketing Mix Model in Google Sheets | Nabil Takiyuddin",
+    metaDescription:
+      "Build an MMM from Google Sheets formulas: adstock, saturation, LINEST and ROI, scored on data with known ROIs. Close on easy data, misleading on a weak channel.",
+    summary:
+      "I rebuilt a marketing mix model from plain Google Sheets formulas (carryover, diminishing returns, one LINEST) and scored it on data where the true ROIs are known. Tuned, it came within about 3 points of Meridian and PyMC-Marketing on easy data. On a weak, money-losing channel it called the channel profitable in 2 of 5 runs. Free workbook included.",
+    date: "December 2026",
+    published: "2026-12-01",
+    updated: "2026-12-01",
+    caseStudy: "mmm-benchmark-meridian-pymc",
+    keywords: [
+      "marketing mix modeling",
+      "MMM",
+      "Google Sheets",
+      "spreadsheet MMM",
+      "adstock",
+      "saturation",
+      "LINEST",
+      "ROI",
+      "Google Meridian",
+      "PyMC-Marketing",
+      "marketing analytics tutorial",
+    ],
+  },
 ];
 
 export function getArticle(slug: string): Article | undefined {
   return articles.find((a) => a.slug === slug);
 }
 
-export function articleForCaseStudy(caseSlug: string): Article | undefined {
-  return articles.find((a) => a.caseStudy === caseSlug);
+/** Every article that expands on a case study, the main one first. */
+export function articlesForCaseStudy(caseSlug: string): Article[] {
+  return articles.filter((a) => a.caseStudy === caseSlug);
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
-import { articleForCaseStudy } from "@/content/articles";
+import { articlesForCaseStudy } from "@/content/articles";
 import { profile } from "@/content/profile";
 import { caseContext, caseStudies, getCaseStudy } from "@/content/projects";
 import { caseStudyLd } from "@/lib/jsonld";
@@ -88,7 +88,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const next = caseStudies[(idx + 1) % caseStudies.length];
   const others = caseStudies.filter((c) => c.slug !== cs.slug);
   const hasMetrics = cs.results.metrics.length > 0;
-  const article = articleForCaseStudy(cs.slug);
+  const [article, ...moreArticles] = articlesForCaseStudy(cs.slug);
 
   const toc = [
     { id: "problem", label: "Problem" },
@@ -176,6 +176,13 @@ export default async function CaseStudyPage({ params }: Props) {
                   </Link>
                 </li>
               ) : null}
+              {moreArticles.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/articles/${a.slug}`} className="btn btn-ghost">
+                    {a.shortTitle} <ArrowRight />
+                  </Link>
+                </li>
+              ))}
               {(cs.links ?? []).map((l) => (
                 <li key={l.href}>
                   <a
