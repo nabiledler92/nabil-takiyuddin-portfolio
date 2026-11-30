@@ -657,7 +657,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "mmm-benchmark-meridian-pymc",
     code: "CS-09",
-    updated: "2026-11-28",
+    updated: "2026-12-01",
     title: "Can You Trust a Marketing Mix Model? Benchmarking Meridian and PyMC-Marketing",
     shortTitle: "MMM benchmark: Meridian vs PyMC-Marketing",
     schemaType: "CreativeWork",
@@ -694,6 +694,10 @@ export const caseStudies: CaseStudy[] = [
         text: "ROI error, whether the 90% interval held the truth, whether a money-losing channel was called below break-even, held-out revenue error, R-hat and fit time.",
       },
       {
+        title: "Rebuild it in Google Sheets",
+        text: "Wrote the same model as plain spreadsheet formulas (adstock, saturation, one LINEST) and scored it on the same datasets, with decay and K guessed, tuned by grid search as Solver would, or set to the truth.",
+      },
+      {
         title: "Test a real campaign's measurability",
         text: "The real campaign had no streams data and YouTube launched on release day. I simulated streams on top of the real spend schedule to see which channels any MMM could have read, by market and nationally.",
       },
@@ -716,12 +720,13 @@ export const caseStudies: CaseStudy[] = [
         "Model choices matter more than the tool: switching PyMC-Marketing from logistic to Hill curves took it from 8.7% to 7.0%, a tie with Meridian.",
         "On the real campaign's flighting, market-level data made TikTok readable within 12% even at a small effect. YouTube, which started on release day, was overstated by 390% to 3,120% by national models.",
         "Every campaign was bought for views and no streams were collected, so impact could not be measured after the fact. The lesson: buy what you want to measure.",
+        "A spreadsheet gets the formulas right but not the judgement: tuned, it came within about 3 points of the Bayesian tools on easy data (13.4% error), but on the low-ROI channel it called a money-losing channel profitable in 2 of 5 runs (61.3% error), and its ranges held the truth in 9 of 15 cases at best, against 13 of 15.",
         "For budget decisions, the range mattered more than the point estimate: with default priors a money-losing channel's range crossed break-even, which usually means the budget stays. With lift tests, every run supported cutting it.",
         "Limits: national data only in the benchmark, 5 seeds per scenario, and the simulator uses Meridian's default curve. The feasibility effects are assumptions; the ranking of channels should hold, the exact numbers would not.",
       ],
     },
-    tools: ["Python 3.11", "Google Meridian 2.2", "JAX", "PyMC-Marketing 0.19", "NumPyro", "pandas", "uv"],
-    role: "Independent study: designed the benchmark and the simulator, ran and diagnosed the models, and wrote the measurement playbook.",
+    tools: ["Python 3.11", "Google Meridian 2.2", "JAX", "PyMC-Marketing 0.19", "NumPyro", "pandas", "uv", "Google Sheets (LINEST)"],
+    role: "Independent study: designed the benchmark and the simulator, ran and diagnosed the models, built the spreadsheet version, and wrote the measurement playbook.",
     tags: ["Statistics", "ML"],
     keywords: [
       "marketing mix modeling",
@@ -732,6 +737,7 @@ export const caseStudies: CaseStudy[] = [
       "ROI",
       "lift test",
       "media measurement",
+      "Google Sheets",
     ],
   },
 ];
