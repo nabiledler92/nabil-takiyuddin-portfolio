@@ -16,4 +16,7 @@ export const sections: SectionLink[] = [
 /** Links shown in the top bar. "projects" highlights the Work link. */
 export const topNav = ["about", "impact", "experience", "work", "skills", "education", "contact"];
 
+/** Separate pages linked from the top bar, mobile menu and command palette. */
+export const pageLinks = [{ href: "/articles", label: "Articles", short: "Articles" }];
+
 export const OPEN_PALETTE_EVENT = "nt:open-palette";
