@@ -407,7 +407,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "myflood",
     code: "CS-06",
-    updated: "2026-11-23",
+    updated: "2026-12-01",
     title: "MyFlood: Flood Depth and Loss Estimates for Malaysian Small Businesses, with a Gemini Assistant",
     shortTitle: "MyFlood flood risk platform",
     schemaType: "CreativeWork",
@@ -426,7 +426,7 @@ export const caseStudies: CaseStudy[] = [
     },
     metaTitle: "MyFlood Flood Risk Platform Case Study | Nabil Takiyuddin",
     metaDescription:
-      "AI Builder Cup 2026 entry: a map of modelled river flood depth and rough ringgit loss for 3,421 Malaysian businesses, with a Gemini assistant in Malay and English.",
+      "AI Builder Cup 2026 entry mapping modelled river flood depth and rough ringgit loss for 3,421 Malaysian businesses, with a Malay and English Gemini assistant.",
     summary:
       "A web platform that shows a small business how deep river flood water could get at its premises in the model, and what that could roughly cost, with a Gemini assistant that answers in Bahasa Melayu or English.",
     highlight: { value: "3,421", label: "businesses mapped across 5 areas" },
