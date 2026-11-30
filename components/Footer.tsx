@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Monogram } from "@/components/Icons";
+import { articles } from "@/content/articles";
 import { profile } from "@/content/profile";
 import { caseStudies } from "@/content/projects";
 import { trackAttrs } from "@/lib/track";
@@ -23,22 +24,37 @@ export function Footer() {
           </p>
         </div>
 
-        <nav aria-label="Case studies">
-          <h2 className="label label-cyan">Case studies</h2>
-          <ul className="mt-4 space-y-2.5">
-            {caseStudies.map((c) => (
-              <li key={c.slug}>
-                <Link
-                  href={`/projects/${c.slug}`}
-                  className="text-sm text-soft transition-colors hover:text-cyan"
-                  {...trackAttrs("case_study_open", { case_study: c.slug, click_location: "footer" })}
-                >
-                  {c.shortTitle}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="space-y-8">
+          <nav aria-label="Case studies">
+            <h2 className="label label-cyan">Case studies</h2>
+            <ul className="mt-4 space-y-2.5">
+              {caseStudies.map((c) => (
+                <li key={c.slug}>
+                  <Link
+                    href={`/projects/${c.slug}`}
+                    className="text-sm text-soft transition-colors hover:text-cyan"
+                    {...trackAttrs("case_study_open", { case_study: c.slug, click_location: "footer" })}
+                  >
+                    {c.shortTitle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Articles">
+            <h2 className="label label-cyan">Articles</h2>
+            <ul className="mt-4 space-y-2.5">
+              {articles.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/articles/${a.slug}`} className="text-sm text-soft transition-colors hover:text-cyan">
+                    {a.shortTitle}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
         <div>
           <h2 className="label label-cyan">Contact</h2>

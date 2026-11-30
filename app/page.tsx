@@ -12,7 +12,7 @@ import { SITE_NAME } from "@/lib/site";
 
 const TITLE = "Nabil Takiyuddin | MarTech & Analytics Manager, Malaysia";
 const DESCRIPTION =
-  "Nabil Takiyuddin is a MarTech & Analytics Manager in Malaysia working across marketing technology, analytics, data engineering and applied AI. MSc Data Science.";
+  "Nabil Takiyuddin is a MarTech & Analytics Manager in Malaysia: marketing technology, analytics, data engineering and applied AI. MSc Data Science.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
