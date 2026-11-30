@@ -138,16 +138,12 @@ export default function MmmSheetsArticle() {
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
-              {caseStudy ? (
-                <>
-                  <li>
-                    <Link href={`/projects/${caseStudy.slug}`} className="transition-colors hover:text-cyan">
-                      {caseStudy.code}
-                    </Link>
-                  </li>
-                  <li aria-hidden="true">/</li>
-                </>
-              ) : null}
+              <li>
+                <Link href="/articles" className="transition-colors hover:text-cyan">
+                  Articles
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
               <li aria-current="page" className="text-soft">
                 Article
               </li>
