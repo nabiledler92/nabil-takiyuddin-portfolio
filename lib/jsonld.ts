@@ -127,7 +127,42 @@ export function articleLd(a: Article) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: a.shortTitle, item: url },
+          { "@type": "ListItem", position: 2, name: "Articles", item: absoluteUrl("/articles") },
+          { "@type": "ListItem", position: 3, name: a.shortTitle, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function articlesIndexLd(list: Article[]) {
+  const url = absoluteUrl("/articles");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: "Articles",
+        inLanguage: "en",
+        isPartOf: { "@id": WEBSITE_ID },
+        author: { "@id": PERSON_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: list.map((a, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: absoluteUrl(`/articles/${a.slug}`),
+            name: a.title,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Articles", item: url },
         ],
       },
     ],

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LinkedInIcon, MailIcon, Monogram, SearchIcon } from "@/components/Icons";
 import { ThemeSwitcher } from "@/components/nav/ThemeSwitcher";
-import { OPEN_PALETTE_EVENT, sections, topNav } from "@/lib/nav";
+import { OPEN_PALETTE_EVENT, pageLinks, sections, topNav } from "@/lib/nav";
 import { goToSection } from "@/lib/scroll";
 import { trackAttrs } from "@/lib/track";
 
@@ -171,11 +171,28 @@ export function HudNav({ email, linkedin }: { email: string; linkedin: string })
                     data-section={s.id}
                     onClick={(e) => onSectionClick(e, s.id)}
                     aria-current={isActive ? "location" : undefined}
-                    className={`rounded-md px-3 py-2 font-mono text-[0.6875rem] tracking-[0.14em] uppercase transition-colors ${
+                    className={`rounded-md px-2 py-2 font-mono text-[0.6875rem] tracking-[0.14em] uppercase transition-colors xl:px-2.5 ${
                       isActive ? "text-cyan" : "text-muted hover:text-ink"
                     }`}
                   >
                     {s.short}
+                  </Link>
+                );
+              })}
+              {pageLinks.map((p) => {
+                const isActive = pathname === p.href || pathname.startsWith(`${p.href}/`);
+                return (
+                  <Link
+                    key={p.href}
+                    href={p.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`ml-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[0.6875rem] tracking-[0.14em] uppercase transition-colors ${
+                      isActive
+                        ? "border-cyan bg-cyan/10 text-cyan"
+                        : "border-line bg-cyan/5 text-soft hover:border-line-strong hover:text-ink"
+                    }`}
+                  >
+                    {p.short}
                   </Link>
                 );
               })}
@@ -198,7 +215,7 @@ export function HudNav({ email, linkedin }: { email: string; linkedin: string })
               </span>
               %
             </span>
-            <ThemeSwitcher compact className="hidden sm:flex" />
+            <ThemeSwitcher compact className="hidden sm:flex lg:hidden xl:flex" />
             <button
               type="button"
               onClick={openPalette}
@@ -207,7 +224,7 @@ export function HudNav({ email, linkedin }: { email: string; linkedin: string })
               className="flex h-10 items-center gap-2 rounded-xl border border-line bg-cyan/5 px-3 text-muted transition-colors hover:border-line-strong hover:text-ink"
             >
               <SearchIcon />
-              <span className="hidden font-mono text-[0.6875rem] tracking-[0.12em] uppercase sm:inline">Jump to</span>
+              <span className="hidden font-mono text-[0.6875rem] tracking-[0.12em] uppercase sm:inline lg:hidden">Jump to</span>
               <span className="hidden items-center gap-1 sm:flex">
                 <kbd>{isMac ? "⌘" : "Ctrl"}</kbd>
                 <kbd>K</kbd>
@@ -305,7 +322,7 @@ export function HudNav({ email, linkedin }: { email: string; linkedin: string })
           <div className="relative flex h-14 items-center justify-between">
             <span className="flex items-center gap-2.5">
               <Monogram />
-              <span className="label label-cyan">Navigation // 09 nodes</span>
+              <span className="label label-cyan">Navigation // {String(sections.length + pageLinks.length).padStart(2, "0")} nodes</span>
             </span>
             <button
               type="button"
@@ -352,12 +369,42 @@ export function HudNav({ email, linkedin }: { email: string; linkedin: string })
                   </li>
                 );
               })}
+              {pageLinks.map((p, j) => {
+                const i = sections.length + j;
+                const isActive = pathname === p.href || pathname.startsWith(`${p.href}/`);
+                return (
+                  <li key={p.href} className="menu-item border-b border-line" style={{ "--i": i } as React.CSSProperties}>
+                    <Link
+                      href={p.href}
+                      onClick={() => closeMenu(true)}
+                      aria-current={isActive ? "page" : undefined}
+                      className="flex items-baseline gap-4 py-3.5"
+                    >
+                      <span className={`font-mono text-xs tabular-nums ${isActive ? "text-cyan" : "text-dim"}`}>
+                        {String(i).padStart(2, "0")}
+                      </span>
+                      <span
+                        className={`font-display text-[1.625rem] leading-tight font-medium tracking-tight ${
+                          isActive ? "text-cyan" : "text-ink"
+                        }`}
+                      >
+                        {p.label}
+                      </span>
+                      {isActive ? (
+                        <span className="ml-auto font-mono text-[0.625rem] tracking-[0.18em] text-cyan uppercase">
+                          ● here
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
             </ol>
           </nav>
 
           <div
             className="menu-item relative mt-8 grid grid-cols-1 gap-2.5"
-            style={{ "--i": sections.length + 1 } as React.CSSProperties}
+            style={{ "--i": sections.length + pageLinks.length + 1 } as React.CSSProperties}
           >
             <button
               type="button"

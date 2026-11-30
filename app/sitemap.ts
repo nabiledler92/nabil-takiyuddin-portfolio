@@ -22,6 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.8,
     })),
+    {
+      url: absoluteUrl("/articles"),
+      lastModified: articles.map((a) => a.updated).sort().at(-1)!,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    },
     ...articles.map((a) => ({
       url: absoluteUrl(`/articles/${a.slug}`),
       lastModified: a.updated,
