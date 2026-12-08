@@ -740,6 +740,80 @@ export const caseStudies: CaseStudy[] = [
       "Google Sheets",
     ],
   },
+  {
+    slug: "gtm-lead-tracking",
+    code: "CS-10",
+    updated: "2026-12-08",
+    title: "Lead Tracking with Google Tag Manager: A/B Form Analytics, CRM Attribution and Offline Conversions",
+    shortTitle: "GTM lead tracking and offline conversions",
+    schemaType: "CreativeWork",
+    course: { code: "Client work", name: "Marketing tracking and measurement" },
+    format: "Individual",
+    formatLabel: "Agency client work, anonymised",
+    date: "November–December 2026",
+    context: { label: "Setting", value: "B2B manufacturer's website, anonymised for this showcase" },
+    links: [{ label: "Source code on GitHub", href: "https://github.com/nabiledler92/gtm-lead-tracking-showcase" }],
+    metaTitle: "GTM Lead Tracking and Offline Conversions | Nabil Takiyuddin",
+    metaDescription:
+      "Anonymised GTM work: A/B form analytics in GA4, UTM and click ID capture into the CRM, and qualified CRM leads sent back to Google Ads as offline conversions.",
+    summary:
+      "Google Tag Manager work for a B2B website: form-level A/B test analytics in GA4, source capture into the CRM, and qualified CRM leads sent back to Google Ads so bidding can learn from real leads instead of raw form fills.",
+    highlight: { value: "5", label: "form events per A/B variant, from view to abandon" },
+    problem: [
+      "Leads reached the CRM with no source, so paid and organic leads could not be told apart, and the ad platforms optimised on raw form fills, spam included.",
+      "A landing-page form A/B test also needed more than \"submitted or not\": where people stopped, how long the form took, and which fields caused errors.",
+    ],
+    approach: [
+      {
+        title: "Source capture into the CRM",
+        text: "A Custom HTML tag captures UTMs and click IDs (gclid, gbraid, wbraid) on landing, keeps them through the session and writes them into the form's hidden fields, so every CRM lead carries its source, medium, campaign and term.",
+      },
+      {
+        title: "A/B form analytics",
+        text: "A listener pushes form view, start, submit (with duration and fields completed), abandon (with the last field touched) and error events, tagged with the test and variant, into GA4 as custom dimensions and metrics. It never blocks a submit or reads field values.",
+      },
+      {
+        title: "Offline conversions from the CRM",
+        text: "Enhanced conversions for leads: the submitted email is sent as user-provided data, and qualified CRM leads (spam, test and out-of-scope removed) go back to Google Ads daily through a Sheets and Data Manager import with hashed emails, click IDs and an Order ID for dedupe.",
+      },
+      {
+        title: "Releases as import files",
+        text: "Every change ships as a small GTM merge-import built by a script from the live container export, with asserts that check the live state first. A Node test runs the form listener against a fake DOM.",
+      },
+      {
+        title: "Guardrails",
+        text: "One blocking trigger stops staging and site copies from sending live conversions. Changes that could add conversions to one variant are held until the A/B test ends.",
+      },
+    ],
+    results: {
+      metrics: [
+        { value: "5", label: "Form events tracked", note: "View, start, submit, abandon, error" },
+        { value: "3", label: "Click IDs kept", note: "gclid, gbraid, wbraid" },
+        { value: "1", label: "Staging block", note: "An exception on every tag" },
+        { value: "Daily", label: "CRM to Google Ads import", note: "Leads older than 48 hours" },
+      ],
+      notes: [
+        "One Primary conversion per lead: when the CRM import becomes the bidding signal, the website form action moves to Secondary in the same change, or each lead counts twice.",
+        "Primary or Secondary does not change matching. Match rate comes from the hashed email and click IDs; Primary only decides whether bidding learns from the conversion.",
+        "Data Manager reported \"Tag stopped sending data\" while conversions were still recording. The Ads ID was set up as a Google tag destination on the GA4 tag, so it never loaded on its own; it is now a full Google tag.",
+        "Offline imports lag: the last 2–3 days always look light, which is expected.",
+        "The showcase repository is anonymised: client, people, domains and every account, container and tag ID are placeholders, and it holds no client data or metrics.",
+      ],
+    },
+    tools: ["Google Tag Manager", "GA4", "Google Ads", "Data Manager", "Google Sheets", "Apps Script", "Pipedrive", "JavaScript", "Python"],
+    role: "Designed and built the tracking, the import files and the CRM to Google Ads pipeline, and ran the tests, as MarTech and Analytics Manager at the agency.",
+    tags: ["BI", "Data Engineering"],
+    keywords: [
+      "Google Tag Manager",
+      "GA4",
+      "A/B testing",
+      "form analytics",
+      "enhanced conversions for leads",
+      "offline conversion import",
+      "CRM attribution",
+      "Google Ads",
+    ],
+  },
 ];
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
