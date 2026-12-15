@@ -15,7 +15,8 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 1 | Synthetic data generator | Done |
 | 2 | Staging and standardising in dbt (`stg_party`) | Done |
 | 3 | Entity resolution with Splink 5 | Done |
-| 4 to 10 | Reference model, two ontology tracks, golden record, HubSpot sync, write-up | Not started |
+| 4 | Reference model: the answer key both ontology tracks are scored on | Done |
+| 5 to 10 | Two ontology tracks and their comparison, golden record, HubSpot sync, write-up | Not started |
 
 ## Run it
 
@@ -29,6 +30,7 @@ python -m venv .venv
 .venv/Scripts/dbt build --project-dir dbt --profiles-dir dbt   # or: make stage
 .venv/Scripts/python -m matching                          # or: make match
 .venv/Scripts/python -m eval.matching                     # or: make evaluate
+.venv/Scripts/python -m eval.reference                    # or: make reference
 .venv/Scripts/python -m pytest -q                         # or: make test
 ```
 
@@ -193,3 +195,32 @@ little under today's scores. Unit tests pin the cannot-link rule on example
 addresses and show constrained clustering stopping a chain that plain connected
 components would make.
 Repeat runs give byte-identical clusters and metrics.
+
+## Phase 4: reference model (the answer key)
+
+Written before either ontology exists, so neither can shape it. The one-page
+version is [docs/reference_model.md](docs/reference_model.md);
+`python -m eval.reference` builds the machine-readable key from the truth set
+into `data/truth/answer_key/`:
+
+| File | Scorecard measure | Holds |
+|---|---|---|
+| `reference_model.json` | 1, 2 | 9 concepts and 7 links, each with other names a track may use |
+| `ultimate_parents.csv` | 3 | Top parent of each of the 258 known companies |
+| `household_pairs.csv` | 4 | 186 pairs of known people sharing a home |
+| `key_accounts.csv` | inferred fact | 36 groups with 3+ known companies below the top |
+| `questions.json` | 6 | 17 plain-language questions with their answers |
+| `../planted_issues.csv` | 5 | The rule breaks planted in phase 1 |
+
+Only entities in at least one source system are scored. Where a fact is true
+but the data doesn't show it, the key marks it `visible = false`: the CRM's
+parent links reach the top company for only 119 of 258 companies, and marketing
+shows both people at their current home for only 53 of the 186 household pairs.
+Phase 7 reports scores on everything and on the visible part, so a track isn't
+marked down for what no method could see, nor rewarded for ignoring it.
+
+No question needs a person's name, email or phone, because track B drops those
+before data goes to NVIDIA-hosted models. `tests/test_reference.py` checks that,
+plus one ultimate parent per company, household pairs at one address, moved
+people never paired with their old housemates, and the address matching
+covering every marketing home address.

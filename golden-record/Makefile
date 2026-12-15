@@ -10,9 +10,9 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage match evaluate test clean
+.PHONY: all data stage match evaluate reference test clean
 
-all: data stage match evaluate
+all: data stage match evaluate reference
 
 data:
 	$(PY) -m generator
@@ -25,6 +25,9 @@ match:
 
 evaluate:
 	$(PY) -m eval.matching
+
+reference:
+	$(PY) -m eval.reference
 
 test:
 	$(PY) -m pytest -q
