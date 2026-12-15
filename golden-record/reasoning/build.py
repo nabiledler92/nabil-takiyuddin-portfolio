@@ -47,6 +47,10 @@ def build_graph(con) -> tuple[Graph, dict]:
                c.cluster_id
         from stg_party s join match_clusters c using (party_id)
         order by s.party_id""").fetchall()
+    # Record facts added in phase 7 so SPARQL can answer the question set; they are
+    # plain values, not rules (track B loads the same columns).
+    extras = {party_id: rest for party_id, *rest in con.sql("""
+        select party_id, org_name_core, email_consent, opened_last_campaign from stg_party""").fetchall()}
     record_ids = {r[0] for r in rows}
     cluster_of = {r[0]: r[13] for r in rows}
 
@@ -72,6 +76,13 @@ def build_graph(con) -> tuple[Graph, dict]:
             g.add((rec, C.parentRecord, record_iri(f"crm_accounts:{parent_id}")))
         if erp_group == "bill_to" and sold_to:
             g.add((rec, C.soldToRecord, record_iri(f"erp_customers:{sold_to}")))
+        name_core, consent, opened = extras.get(party_id, (None, None, None))
+        if name_core:
+            g.add((rec, C.nameCore, Literal(name_core)))
+        if consent is not None:
+            g.add((rec, C.emailConsent, Literal(bool(consent))))
+        if opened is not None:
+            g.add((rec, C.openedLastCampaign, Literal(bool(opened))))
 
     # --- golden parties: one per cluster ------------------------------------------
     clusters: dict[str, dict] = {}

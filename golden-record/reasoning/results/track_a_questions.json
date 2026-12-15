@@ -1,0 +1,271 @@
+{
+  "track": "a",
+  "questions": 17,
+  "answers": 51,
+  "right": 18,
+  "share_right": 0.3529,
+  "questions_right_every_run": 6,
+  "right_vs_ceiling": 48,
+  "questions_right_vs_ceiling_every_run": 16,
+  "questions_where_data_ceiling_matches_truth": 6,
+  "median_seconds": 0.025,
+  "per_question": [
+    {
+      "id": "Q01",
+      "truth": 258,
+      "data_ceiling": 258,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "258",
+        "258",
+        "258"
+      ],
+      "median_seconds": 0.009
+    },
+    {
+      "id": "Q02",
+      "truth": 1041,
+      "data_ceiling": 1052,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "1052",
+        "1052",
+        "1052"
+      ],
+      "median_seconds": 0.024
+    },
+    {
+      "id": "Q03",
+      "truth": 20,
+      "data_ceiling": 6,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "6",
+        "6",
+        "6"
+      ],
+      "median_seconds": 0.005
+    },
+    {
+      "id": "Q04",
+      "truth": 5,
+      "data_ceiling": 2,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "2",
+        "2",
+        "2"
+      ],
+      "median_seconds": 0.004
+    },
+    {
+      "id": "Q05",
+      "truth": "Acme Holdings Bhd",
+      "data_ceiling": "Acme Logistics (Shah Alam) Sdn Bhd",
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "Acme Logistics (Shah Alam) Sdn Bhd",
+        "Acme Logistics (Shah Alam) Sdn Bhd",
+        "Acme Logistics (Shah Alam) Sdn Bhd"
+      ],
+      "median_seconds": 0.003
+    },
+    {
+      "id": "Q06",
+      "truth": 60,
+      "data_ceiling": 186,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 0,
+      "answers": [
+        "182",
+        "182",
+        "182"
+      ],
+      "median_seconds": 0.007
+    },
+    {
+      "id": "Q07",
+      "truth": 36,
+      "data_ceiling": 8,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "8",
+        "8",
+        "8"
+      ],
+      "median_seconds": 0.003
+    },
+    {
+      "id": "Q08",
+      "truth": 113,
+      "data_ceiling": 113,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "113",
+        "113",
+        "113"
+      ],
+      "median_seconds": 2.044
+    },
+    {
+      "id": "Q09",
+      "truth": 44,
+      "data_ceiling": 44,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "44",
+        "44",
+        "44"
+      ],
+      "median_seconds": 2.026
+    },
+    {
+      "id": "Q10",
+      "truth": 298,
+      "data_ceiling": 289,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "289",
+        "289",
+        "289"
+      ],
+      "median_seconds": 13.56
+    },
+    {
+      "id": "Q11",
+      "truth": 108,
+      "data_ceiling": 106,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "106",
+        "106",
+        "106"
+      ],
+      "median_seconds": 6.854
+    },
+    {
+      "id": "Q12",
+      "truth": 3,
+      "data_ceiling": 0,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "0",
+        "0",
+        "0"
+      ],
+      "median_seconds": 0.014
+    },
+    {
+      "id": "Q13",
+      "truth": 346,
+      "data_ceiling": 348,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "348",
+        "348",
+        "348"
+      ],
+      "median_seconds": 3.504
+    },
+    {
+      "id": "Q14",
+      "truth": 8,
+      "data_ceiling": 8,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "8",
+        "8",
+        "8"
+      ],
+      "median_seconds": 85.974
+    },
+    {
+      "id": "Q15",
+      "truth": 39,
+      "data_ceiling": 39,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "39",
+        "39",
+        "39"
+      ],
+      "median_seconds": 0.015
+    },
+    {
+      "id": "Q16",
+      "truth": 13,
+      "data_ceiling": 13,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "13",
+        "13",
+        "13"
+      ],
+      "median_seconds": 0.11
+    },
+    {
+      "id": "Q17",
+      "truth": [
+        "Cahaya Jaya Group Bhd"
+      ],
+      "data_ceiling": "Sinar Indah Group Bhd",
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "Sinar Indah Group Bhd, 6",
+        "Sinar Indah Group Bhd, 6",
+        "Sinar Indah Group Bhd, 6"
+      ],
+      "median_seconds": 0.027
+    }
+  ]
+}

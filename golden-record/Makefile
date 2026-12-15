@@ -10,7 +10,7 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage match evaluate reference reason score-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage test clean
+.PHONY: all data stage match evaluate reference reason score-a ask-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage compare test clean
 
 all: data stage match evaluate reference reason score-a
 
@@ -34,6 +34,12 @@ reason:
 
 score-a:
 	$(PY) -m eval.tracks a
+	$(PY) -m eval.coverage a
+
+# Track A's SPARQL answers to the question set, then their score.
+ask-a:
+	$(PY) -m reasoning.questions 3
+	$(PY) -m eval.answers a
 
 # Track B needs the Postgres from Auto Ontology's docker compose (TRACK_B_PG_DSN in .env).
 track-b:
@@ -53,10 +59,14 @@ ao-ask:
 	$(PY) -m track_b.auto_ontology ask 3
 
 score-answers:
-	$(PY) -m eval.answers
+	$(PY) -m eval.answers b
 
 score-coverage:
-	$(PY) -m eval.coverage
+	$(PY) -m eval.coverage b
+
+# Phase 7: both tracks side by side (needs score-a, ask-a and the track B scores).
+compare:
+	$(PY) -m eval.compare
 
 # Needs Java (HermiT). Classifies the ontology plus the Acme slice.
 classify:

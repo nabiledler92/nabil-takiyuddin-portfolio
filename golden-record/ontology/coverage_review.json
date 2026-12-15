@@ -1,0 +1,32 @@
+{
+  "_about": "Hand review of the track A ontology (ontology/customer.ttl, rules.ttl) against the phase 4 reference model, for scorecard measures 1 and 2, with the same verdicts as track B's review. Caveat: both were written by the same person, the reference model first (phase 4) and the ontology from it (phase 5), so full coverage is expected by construction. What the score shows is that track A had to be written by hand to get it, not that it found anything.",
+  "concepts": {
+    "Party": {"verdict": "covered", "term": ":Party", "why": "Golden party class; Person and Organization are its subclasses."},
+    "Person": {"verdict": "covered", "term": ":Person", "why": "Class, disjoint from Organization."},
+    "Organization": {"verdict": "covered", "term": ":Organization", "why": "Class."},
+    "Household": {"verdict": "covered", "term": ":Household", "why": "Class; instances are made by the household SHACL rule, one per shared address."},
+    "Address": {"verdict": "covered", "term": ":Address", "why": "Class, with postcode, state and a normalised address key."},
+    "SourceRecord": {"verdict": "covered", "term": ":SourceRecord", "why": "Class; every golden party is derivedFrom at least one."},
+    "CrmRecord": {"verdict": "covered", "term": ":CrmRecord", "why": "Subclass of SourceRecord, split further into CrmAccount and CrmContact."},
+    "ErpRecord": {"verdict": "covered", "term": ":ErpRecord", "why": "Subclass of SourceRecord."},
+    "MarketingRecord": {"verdict": "covered", "term": ":MarketingRecord", "why": "Subclass of SourceRecord."}
+  },
+  "extra_terms": {
+    "CrmAccount": {"kind": "refinement", "why": "Splits CrmRecord by the two CRM tables; used to lift parent and employer links."},
+    "CrmContact": {"kind": "refinement", "why": "As above."},
+    "Subsidiary": {"kind": "derived_fact", "why": "Defined class: an organization with a parent."},
+    "Employee": {"kind": "derived_fact", "why": "Defined class: a person who works for an organization."},
+    "HouseholdMember": {"kind": "derived_fact", "why": "Defined class: a person in a household."},
+    "TopCompany": {"kind": "derived_fact", "why": "Set by a SHACL rule: an organization with no parent."},
+    "KeyAccount": {"kind": "derived_fact", "why": "Matches the reference's keyAccount inferred fact."}
+  },
+  "links": {
+    "worksFor": {"verdict": "covered", "join": ":worksFor Person -> Organization", "why": "Lifted from CRM contact-account links, plus a unique exact company-name match for marketing-only people."},
+    "hasParent": {"verdict": "covered", "join": ":hasParent Organization -> Organization", "why": "Lifted from CRM parent-account links."},
+    "hasAncestor": {"verdict": "covered", "join": ":hasAncestor (transitive super-property of hasParent)", "why": "Inferred by OWL 2 RL; ultimateParent is derived from it by a SHACL rule."},
+    "livesAt": {"verdict": "covered", "join": ":livesAt Person -> Address", "why": "Latest home address per person."},
+    "locatedAt": {"verdict": "covered", "join": ":locatedAt Organization -> Address", "why": "One business address per company."},
+    "memberOf": {"verdict": "covered", "join": ":memberOf Person -> Household", "why": "Set by the household SHACL rule."},
+    "derivedFrom": {"verdict": "covered", "join": ":derivedFrom Party -> SourceRecord", "why": "One per source record in the Splink cluster."}
+  }
+}

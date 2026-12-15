@@ -129,6 +129,12 @@
     rdfs:comment "The golden record's chosen email (survivorship, phase 8)." .
 :groupKey a owl:DatatypeProperty ; rdfs:domain :ErpRecord ; rdfs:range xsd:string ;
     rdfs:comment "SAP KONZS corporate group key, when the ERP has one." .
+# Added in phase 7 so the question set can be answered in SPARQL.
+:nameCore a owl:DatatypeProperty ; rdfs:domain :SourceRecord ; rdfs:range xsd:string ;
+    rdfs:comment "Company name without legal suffix or punctuation, as standardised in staging." .
+:emailConsent a owl:DatatypeProperty ; rdfs:domain :SourceRecord ; rdfs:range xsd:boolean ;
+    rdfs:comment "False when the record says the person does not want marketing email." .
+:openedLastCampaign a owl:DatatypeProperty ; rdfs:domain :MarketingRecord ; rdfs:range xsd:boolean .
 :postcode a owl:DatatypeProperty ; rdfs:domain :Address ; rdfs:range xsd:string .
 :state a owl:DatatypeProperty ; rdfs:domain :Address ; rdfs:range xsd:string .
 :addressKey a owl:DatatypeProperty ; rdfs:domain :Address ; rdfs:range xsd:string .

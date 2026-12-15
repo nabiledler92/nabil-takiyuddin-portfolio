@@ -1,13 +1,16 @@
-"""Score track B's chat answers (scorecard measure 6): `python -m eval.answers`.
+"""Score a track's answers (scorecard measure 6): `python -m eval.answers b` (or `a`).
 
-Reads data/track_b/answers.jsonl (from `python -m track_b.auto_ontology ask`)
-and scores each answer by value against the phase 4 answer key:
+Reads data/track_<x>/answers.jsonl (track B: `python -m track_b.auto_ontology
+ask`; track A: `python -m reasoning.questions`) and scores each answer by value
+against the phase 4 answer key:
   integer       right if the query returned that single number, or, when it
                 returned no single number, the first number in the prose is it
   company_name  right if the answer names the company
 Next to the truth it reports a data ceiling: what hand-written SQL on the same
 views returns. Where the ceiling misses the truth, the gap is in matching or in
-the source data, not in the agent. Writes data/metrics/track_b_questions.json.
+the source data, not in the agent. The ceiling comes from track B's Postgres
+when it is reachable, else from the committed track_b/results file. Writes
+data/metrics/track_<x>_questions.json.
 """
 
 from __future__ import annotations
@@ -99,11 +102,23 @@ def judge(q: dict, a: dict) -> bool:
     return any(norm(n) in text for n in names)
 
 
-def score() -> dict:
+COMMITTED = cfg.ROOT / "track_b" / "results" / "track_b_questions.json"
+
+
+def ceilings() -> dict:
+    try:
+        with psycopg.connect(dsn(), connect_timeout=3) as c:
+            return {qid: c.execute(sql).fetchone()[0] for qid, sql in CEILING.items()}
+    except (SystemExit, psycopg.OperationalError):
+        committed = json.loads(COMMITTED.read_text(encoding="utf-8"))
+        return {p["id"]: p["data_ceiling"] for p in committed["per_question"]}
+
+
+def score(track: str = "b") -> dict:
     questions = json.loads((cfg.TRUTH_DIR / "answer_key" / "questions.json").read_text(encoding="utf-8"))
-    answers = [json.loads(l) for l in (cfg.DATA_DIR / "track_b" / "answers.jsonl").read_text(encoding="utf-8").splitlines()]
-    with psycopg.connect(dsn()) as c:
-        ceiling = {qid: c.execute(sql).fetchone()[0] for qid, sql in CEILING.items()}
+    path = cfg.DATA_DIR / f"track_{track}" / "answers.jsonl"
+    answers = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()]
+    ceiling = ceilings()
     per_question = []
     for q in questions:
         runs = [a for a in answers if a["id"] == q["id"]]
@@ -123,6 +138,7 @@ def score() -> dict:
     times = [a["seconds"] for a in answers if a.get("seconds")]
     total_runs = sum(p["runs"] for p in per_question)
     return {
+        "track": track,
         "questions": len(per_question),
         "answers": total_runs,
         "right": sum(p["right"] for p in per_question),
@@ -137,9 +153,10 @@ def score() -> dict:
     }
 
 
-def main() -> int:
-    result = score()
-    out = cfg.DATA_DIR / "metrics" / "track_b_questions.json"
+def main(argv: list[str]) -> int:
+    track = (argv or ["b"])[0]
+    result = score(track)
+    out = cfg.DATA_DIR / "metrics" / f"track_{track}_questions.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
     print(f"Against the truth: {result['right']}/{result['answers']} answers right, "
@@ -154,4 +171,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
