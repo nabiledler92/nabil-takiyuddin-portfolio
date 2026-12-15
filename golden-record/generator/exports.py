@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import date, timedelta
 
 from . import config as cfg
 from . import corrupt as cx
@@ -285,7 +285,11 @@ class _Exporter:
         home_id = p.previous_home_address_id if old_address else p.home_address_id
         home = self.t.address(home_id)
         has_home = old_address or rng.random() < 0.75
-        created = self.date(2021 if first else 2023)
+        if old_address:
+            # registered before the move, so always older than any later registration
+            created = self.date(2019, end=date(2022, 12, 31))
+        else:
+            created = self.date(2021 if first else 2023)
         row = {
             "hs_object_id": str(self._hs_id),
             "email": email,

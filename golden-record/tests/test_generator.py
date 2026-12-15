@@ -169,3 +169,18 @@ def test_same_name_pairs_have_emails_that_fit_the_name(data):
             local = p.personal_email.split("@")[0]
             assert family in local or any(w.lower() in local for w in (p.english_name + " " + p.given_name).split()), \
                 (p.full_name, p.personal_email, go_by)
+
+
+def test_moved_people_registered_at_the_old_address_first(data):
+    """The old-address registration predates the move, so 'latest record wins' finds the new home."""
+    truth, exports = data
+    movers = {p.person_id: p for p in truth.people if p.previous_home_address_id}
+    by_row = {l["source_row_id"]: l["true_id"] for l in exports.truth_links if l["source_table"] == "mkt_contacts"}
+    addresses = {a.address_id: a for a in truth.addresses}
+    for pid, person in movers.items():
+        rows = [r for r in exports.mkt_contacts if by_row[r["hs_object_id"]] == pid]
+        old_zip = addresses[person.previous_home_address_id].postcode
+        old_rows = [r for r in rows if r["zip"] == old_zip and r["address"]]
+        others = [r for r in rows if r not in old_rows]
+        assert old_rows and others
+        assert max(r["createdate"] for r in old_rows) < min(r["createdate"] for r in others)

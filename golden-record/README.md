@@ -16,7 +16,8 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 2 | Staging and standardising in dbt (`stg_party`) | Done |
 | 3 | Entity resolution with Splink 5 | Done |
 | 4 | Reference model: the answer key both ontology tracks are scored on | Done |
-| 5 to 10 | Two ontology tracks and their comparison, golden record, HubSpot sync, write-up | Not started |
+| 5 | Track A: hand-built OWL ontology, OWL 2 RL + SHACL with pySHACL | Done, except the HermiT check (needs Java) |
+| 6 to 10 | Track B (NVIDIA Auto Ontology), comparison, golden record, HubSpot sync, write-up | Not started |
 
 ## Run it
 
@@ -31,6 +32,8 @@ python -m venv .venv
 .venv/Scripts/python -m matching                          # or: make match
 .venv/Scripts/python -m eval.matching                     # or: make evaluate
 .venv/Scripts/python -m eval.reference                    # or: make reference
+.venv/Scripts/python -m reasoning                         # or: make reason
+.venv/Scripts/python -m eval.tracks a                     # or: make score-a
 .venv/Scripts/python -m pytest -q                         # or: make test
 ```
 
@@ -224,3 +227,57 @@ before data goes to NVIDIA-hosted models. `tests/test_reference.py` checks that,
 plus one ultimate parent per company, household pairs at one address, moved
 people never paired with their old housemates, and the address matching
 covering every marketing home address.
+
+## Phase 5: track A, a hand-built OWL ontology
+
+Three files in `ontology/`, all plain Turtle, open in Protégé:
+
+| File | What it holds |
+|---|---|
+| `customer.ttl` | OWL classes (Party, Person, Organization, Household, Address, SourceRecord and its CRM/ERP/marketing kinds), links (worksFor, hasParent under the transitive hasAncestor, livesAt, memberOf, derivedFrom, and their inverses), and defined classes for HermiT (Subsidiary, Employee, HouseholdMember) |
+| `rules.ttl` | SHACL rules for what OWL's open world can't say: a company with *no* parent is a top company and its own ultimate parent; ultimateParent = the ancestor with no parent; people at one address share a household; a top company with *3 or more* companies below is a key account |
+| `shapes.ttl` | SHACL shapes: valid email, Malaysian phone (any common format), CRM contact has an account, no account is its own parent, every golden party comes from a source record, every company has exactly one ultimate parent and is never its own ancestor |
+
+`python -m reasoning` builds an RDF graph from `stg_party` and Splink's
+clusters: each cluster becomes a golden Party derived from its source records,
+and the CRM's links (a contact's account, an account's parent) are lifted to
+party links. A person lives at the address on their *most recent* marketing
+record. Then one pySHACL call runs OWL 2 RL inference (`inference="owlrl"`),
+the rules (`advanced=True`) and the shapes: 21k asserted triples become 56k,
+in about 90 seconds. Results go back to `golden.duckdb` as `track_a_*` tables,
+and the inferred graph, an Acme slice and the SHACL report to `data/reasoning/`.
+
+**Scores** (`python -m eval.tracks a`, against the phase 4 answer key)
+
+| Measure | Result |
+|---|---|
+| Ultimate parent | 119 of 258 companies right (46%): 119 of 119 where the CRM's links show the chain, 0 of 139 where they don't; 5 unanswered (the self-parent loops) |
+| Households | 53 of 53 visible pairs found (precision 96%); 53 of 186 of all pairs, since only marketing holds home addresses |
+| Rule breaks | 38 of 38 planted breaks caught (12 emails, 12 phones, 10 contacts without a company, 4 self-parents), no false alarms |
+| Key accounts | 8 of 36 found, no wrong ones: the group structure the CRM shows is incomplete |
+
+Track A is exact where the data states the fact and silent where it doesn't. It
+never guesses a parent from a similar name. Whether guessing would help, and
+at what cost in wrong answers, is the comparison phase 7 makes with track B.
+
+Both wrong household pairs trace back to matching: one person who moved has
+records split across two clusters, so the cluster holding only their old
+registration still lives at the old address. The golden record is only as good
+as the step before it.
+
+**HermiT.** The plan's "done when" includes classifying `customer.ttl` in
+HermiT. HermiT needs Java, and this machine has none, so
+`python -m reasoning.classify` (or `make classify`, which adds the Acme slice)
+is written but not yet run; it exits with a clear message until Java is on the
+PATH. The ontology is consistent under OWL 2 RL, which the tests check.
+
+**Tests.** `tests/test_reasoning.py` runs the rules and shapes on tiny
+hand-made graphs (ultimate parent through a chain, key account needing three
+companies, households, 14 phone formats, 6 email cases, self-parent loops),
+then the whole track on the test database: every planted rule break caught
+with no false alarms, ultimate parents right wherever the data shows them, and
+visible households found.
+
+One more generator fix came out of this phase: a moved person's old-address
+registration now always predates their later ones. Before, "latest record wins"
+could pick the old home, and track A paired 6 movers with former housemates.

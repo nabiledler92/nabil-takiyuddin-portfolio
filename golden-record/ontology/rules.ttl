@@ -1,0 +1,75 @@
+@prefix :     <http://example.org/golden-record/customer#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# SHACL rules (SHACL Advanced Features), run by pySHACL with advanced=True after
+# OWL 2 RL inference. They derive what OWL's open world can't: "has no parent"
+# and "3 or more". sh:order sets the sequence.
+
+:TopCompanyRule a sh:NodeShape ;
+    sh:targetClass :Organization ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:order 1 ;
+        rdfs:comment "An organization with no parent heads its group, and is its own ultimate parent." ;
+        sh:construct """
+            PREFIX : <http://example.org/golden-record/customer#>
+            CONSTRUCT { $this a :TopCompany . $this :ultimateParent $this . }
+            WHERE { FILTER NOT EXISTS { $this :hasParent ?any } }
+        """ ;
+    ] ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:order 2 ;
+        rdfs:comment "ultimateParent = the ancestor with no parent. hasAncestor comes from OWL 2 RL (transitive)." ;
+        sh:construct """
+            PREFIX : <http://example.org/golden-record/customer#>
+            CONSTRUCT { $this :ultimateParent ?top . }
+            WHERE {
+                $this :hasAncestor ?top .
+                FILTER (?top != $this)
+                FILTER NOT EXISTS { ?top :hasParent ?any }
+            }
+        """ ;
+    ] .
+
+:KeyAccountRule a sh:NodeShape ;
+    sh:targetClass :Organization ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:order 3 ;
+        rdfs:comment "A top company with 3 or more organizations below it is a key account. Three distinct members are matched directly; no aggregate, since pySHACL binds $this from outside." ;
+        sh:construct """
+            PREFIX : <http://example.org/golden-record/customer#>
+            CONSTRUCT { $this a :KeyAccount . }
+            WHERE {
+                $this a :TopCompany .
+                ?a :ultimateParent $this . ?b :ultimateParent $this . ?c :ultimateParent $this .
+                FILTER (?a != $this && ?b != $this && ?c != $this
+                        && STR(?a) < STR(?b) && STR(?b) < STR(?c))
+            }
+        """ ;
+    ] .
+
+:HouseholdRule a sh:NodeShape ;
+    sh:targetClass :Person ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:order 1 ;
+        rdfs:comment "People who live at the same normalised address share a household." ;
+        sh:construct """
+            PREFIX : <http://example.org/golden-record/customer#>
+            CONSTRUCT {
+                $this :sameHouseholdAs ?other .
+                $this :memberOf ?household .
+                ?household a :Household .
+            }
+            WHERE {
+                $this :livesAt ?address .
+                ?other :livesAt ?address .
+                ?other a :Person .
+                FILTER (?other != $this)
+                BIND (IRI(CONCAT(STR(?address), "/household")) AS ?household)
+            }
+        """ ;
+    ] .

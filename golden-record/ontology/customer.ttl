@@ -1,0 +1,134 @@
+@prefix :     <http://example.org/golden-record/customer#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Track A: a hand-built ontology for one customer golden record across a CRM,
+# an ERP and a marketing platform. Open in Protégé; HermiT classifies it.
+# Facts that need a closed world (an ancestor with *no* parent, a group with
+# *3 or more* companies) can't be inferred in OWL; they are SHACL rules in
+# rules.ttl. Data checks are SHACL shapes in shapes.ttl.
+
+<http://example.org/golden-record/customer>
+    a owl:Ontology ;
+    rdfs:label "Customer golden record" ;
+    rdfs:comment "Parties, their source records, corporate groups and households." ;
+    owl:versionInfo "1.0" .
+
+# --- Classes --------------------------------------------------------------------
+
+:Party a owl:Class ;
+    rdfs:label "Party" ;
+    rdfs:comment "Anyone the business deals with: a golden record built from one or more source records." .
+
+:Person a owl:Class ;
+    rdfs:subClassOf :Party ;
+    owl:disjointWith :Organization ;
+    rdfs:label "Person" .
+
+:Organization a owl:Class ;
+    rdfs:subClassOf :Party ;
+    rdfs:label "Organization" ;
+    rdfs:comment "A company: group holding company, subsidiary or branch." .
+
+:Household a owl:Class ;
+    rdfs:label "Household" ;
+    rdfs:comment "People who currently share a home address." .
+
+:Address a owl:Class ;
+    rdfs:label "Address" .
+
+:SourceRecord a owl:Class ;
+    rdfs:label "Source record" ;
+    rdfs:comment "One row in one source system, before matching." .
+
+:CrmRecord a owl:Class ; rdfs:subClassOf :SourceRecord ; rdfs:label "CRM record" .
+:ErpRecord a owl:Class ; rdfs:subClassOf :SourceRecord ; rdfs:label "ERP record" .
+:MarketingRecord a owl:Class ; rdfs:subClassOf :SourceRecord ; rdfs:label "Marketing record" .
+[] a owl:AllDisjointClasses ; owl:members ( :CrmRecord :ErpRecord :MarketingRecord ) .
+
+:CrmAccount a owl:Class ; rdfs:subClassOf :CrmRecord ; rdfs:label "CRM account" .
+:CrmContact a owl:Class ; rdfs:subClassOf :CrmRecord ; owl:disjointWith :CrmAccount ; rdfs:label "CRM contact" .
+
+# Defined classes: HermiT puts individuals and classes under these by their links.
+:Subsidiary a owl:Class ;
+    rdfs:label "Subsidiary" ;
+    owl:equivalentClass [ owl:intersectionOf ( :Organization
+        [ a owl:Restriction ; owl:onProperty :hasParent ; owl:someValuesFrom :Organization ] ) ] .
+
+:Employee a owl:Class ;
+    rdfs:label "Employee" ;
+    owl:equivalentClass [ owl:intersectionOf ( :Person
+        [ a owl:Restriction ; owl:onProperty :worksFor ; owl:someValuesFrom :Organization ] ) ] .
+
+:HouseholdMember a owl:Class ;
+    rdfs:label "Household member" ;
+    owl:equivalentClass [ owl:intersectionOf ( :Person
+        [ a owl:Restriction ; owl:onProperty :memberOf ; owl:someValuesFrom :Household ] ) ] .
+
+# Filled by SHACL rules (they need counting or "has no parent").
+:TopCompany a owl:Class ; rdfs:subClassOf :Organization ; rdfs:label "Top company" ;
+    rdfs:comment "An organization with no parent: the head of a corporate group." .
+:KeyAccount a owl:Class ; rdfs:subClassOf :TopCompany ; rdfs:label "Key account" ;
+    rdfs:comment "A top company with 3 or more companies below it." .
+
+# --- Object properties ----------------------------------------------------------
+
+:worksFor a owl:ObjectProperty ;
+    rdfs:domain :Person ; rdfs:range :Organization ; rdfs:label "works for" .
+:employs a owl:ObjectProperty ; owl:inverseOf :worksFor ; rdfs:label "employs" .
+
+:hasAncestor a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain :Organization ; rdfs:range :Organization ;
+    rdfs:label "has ancestor" ;
+    rdfs:comment "Any company above this one in its group." .
+:hasParent a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasAncestor ;
+    rdfs:domain :Organization ; rdfs:range :Organization ;
+    rdfs:label "has parent" .
+:parentOf a owl:ObjectProperty ; owl:inverseOf :hasParent ; rdfs:label "parent of" .
+:ultimateParent a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain :Organization ; rdfs:range :TopCompany ;
+    rdfs:label "ultimate parent" ;
+    rdfs:comment "The ancestor with no parent; a top company is its own. Set by a SHACL rule." .
+
+:livesAt a owl:ObjectProperty ;
+    rdfs:domain :Person ; rdfs:range :Address ; rdfs:label "lives at" .
+:locatedAt a owl:ObjectProperty ;
+    rdfs:domain :Organization ; rdfs:range :Address ; rdfs:label "located at" .
+
+:memberOf a owl:ObjectProperty ;
+    rdfs:domain :Person ; rdfs:range :Household ; rdfs:label "member of" .
+:hasMember a owl:ObjectProperty ; owl:inverseOf :memberOf ; rdfs:label "has member" .
+:sameHouseholdAs a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:domain :Person ; rdfs:range :Person ; rdfs:label "same household as" .
+
+:derivedFrom a owl:ObjectProperty ;
+    rdfs:domain :Party ; rdfs:range :SourceRecord ; rdfs:label "derived from" .
+:sourceOf a owl:ObjectProperty ; owl:inverseOf :derivedFrom ; rdfs:label "source of" .
+
+# Links between source records, as the systems hold them.
+:accountRecord a owl:ObjectProperty ;
+    rdfs:domain :CrmContact ; rdfs:range :CrmAccount ; rdfs:label "account record" .
+:parentRecord a owl:ObjectProperty ;
+    rdfs:domain :CrmAccount ; rdfs:range :CrmAccount ; rdfs:label "parent record" .
+:soldToRecord a owl:ObjectProperty ;
+    rdfs:domain :ErpRecord ; rdfs:range :ErpRecord ; rdfs:label "sold-to record" .
+
+# --- Data properties --------------------------------------------------------------
+
+:name a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "name" .
+:sourceSystem a owl:DatatypeProperty ; rdfs:domain :SourceRecord ; rdfs:range xsd:string .
+:sourceRowId a owl:DatatypeProperty ; rdfs:domain :SourceRecord ; rdfs:range xsd:string .
+:rawEmail a owl:DatatypeProperty ; rdfs:domain :SourceRecord ; rdfs:range xsd:string ;
+    rdfs:comment "Email exactly as the source system holds it." .
+:rawPhone a owl:DatatypeProperty ; rdfs:domain :SourceRecord ; rdfs:range xsd:string ;
+    rdfs:comment "Phone exactly as the source system holds it." .
+:primaryEmail a owl:DatatypeProperty , owl:FunctionalProperty ; rdfs:domain :Person ; rdfs:range xsd:string ;
+    rdfs:comment "The golden record's chosen email (survivorship, phase 8)." .
+:groupKey a owl:DatatypeProperty ; rdfs:domain :ErpRecord ; rdfs:range xsd:string ;
+    rdfs:comment "SAP KONZS corporate group key, when the ERP has one." .
+:postcode a owl:DatatypeProperty ; rdfs:domain :Address ; rdfs:range xsd:string .
+:state a owl:DatatypeProperty ; rdfs:domain :Address ; rdfs:range xsd:string .
+:addressKey a owl:DatatypeProperty ; rdfs:domain :Address ; rdfs:range xsd:string .
