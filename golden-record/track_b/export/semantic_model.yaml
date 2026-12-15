@@ -1,0 +1,1753 @@
+version: 0.3.0.dev0
+name: golden_record
+datasets:
+- name: check_name
+  source: golden_record.customer.contact_check
+  description: The name of the data quality check that validates the record.
+  primary_key:
+  - record_id
+  - check_name
+  fields:
+  - name: check_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: check_name
+    datatype: String
+    description: The check_name field identifies the specific data quality validation
+      performed on a contact record, such as invalid_email or bad_phone.
+  - name: record_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: record_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: company_parent
+  source: golden_record.customer.company_parent
+  description: Represents the hierarchical parent company associated with a CRM account.
+  fields:
+  - name: parent_company_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: parent_company_id
+    datatype: String
+    description: The parent company identifier uniquely identifies the hierarchical
+      parent organization linked to a CRM account.
+  - name: company_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: company_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: company_ultimate_parent
+  source: golden_record.customer.company_ultimate_parent
+  fields:
+  - name: ultimate_parent_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: ultimate_parent_id
+    datatype: String
+    description: The ultimate_parent_id uniquely identifies the top-level organizational
+      account that serves as the root of the account hierarchy.
+  - name: company_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: company_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: golden_customer
+  source: golden_record.customer.golden_customer
+  description: Core customer entity with CRM/ERP/marketing membership flags and interaction
+    counts.
+  unique_keys:
+  - - customer_id
+  fields:
+  - name: in_crm
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: in_crm
+    datatype: Boolean
+    description: A boolean flag indicating whether the customer exists in the Customer
+      Relationship Management system.
+  - name: in_marketing
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: in_marketing
+    datatype: Boolean
+    description: A boolean flag indicating whether the customer has been included
+      in marketing lists or campaigns.
+  - name: customer_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: customer_id
+    datatype: String
+    description: A unique text identifier drawn from CRM or marketing systems that
+      identifies the customer who placed an order.
+  - name: opened_last_campaign
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: opened_last_campaign
+    datatype: Boolean
+    description: A boolean flag indicating whether the customer opened the most recent
+      marketing campaign.
+  - name: customer_type
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: customer_type
+    datatype: String
+    description: A text field indicating whether the record represents an individual
+      person or an organization.
+  - name: customer_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: name
+    datatype: String
+    description: The legal business name of the customer entity, such as a company
+      or retail entity.
+  - name: record_count
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: record_count
+    datatype: Integer
+    description: A count of the total associated records or interactions linked to
+      the customer.
+  - name: in_erp
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: in_erp
+    datatype: Boolean
+    description: A boolean flag indicating whether the customer is registered in the
+      Enterprise Resource Planning system.
+  - name: marketing_record_count
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: marketing_record_count
+    datatype: Integer
+    description: A count of marketing-specific records or touches associated with
+      the customer.
+  - name: email_opt_out
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: any_email_opt_out
+    datatype: Boolean
+    description: A boolean flag indicating if the customer has opted out of receiving
+      any email communications.
+- name: household
+  source: golden_record.customer.household
+  description: A grouping of members sharing a common residence.
+  fields:
+  - name: address_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: address_id
+    datatype: String
+    description: A unique identifier for a physical address that distinguishes location
+      records and is referenced by household pair records.
+  - name: member_count
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: member_count
+    datatype: Integer
+    description: The total number of members associated with a household record, representing
+      the group size or capacity of the family unit.
+- name: key_account
+  source: golden_record.customer.key_account
+  description: Represents a key account entity in the system.
+  fields:
+  - name: companies_below
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: companies_below
+    datatype: Integer
+    description: The count of companies ranked below the current entity in a hierarchical
+      structure, indicating the number of subordinate companies within the key account's
+      organizational hierarchy.
+  - name: company_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: company_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: person_employer
+  source: golden_record.customer.person_employer
+  description: Links a person to their employer information.
+  fields:
+  - name: link_source
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: link_source
+    datatype: String
+    description: Identifies the origin system or category that created the person-employer
+      link, such as a CRM account or marketing company name.
+  - name: company_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: company_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+  - name: person_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: person_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+- name: person_home
+  source: golden_record.customer.person_home
+  description: Core residential information for a person in the CRM system.
+  fields:
+  - name: postal_code
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: postcode
+    datatype: String
+    description: Represents the numeric postal code used for geographic region identification
+      and mailing purposes.
+  - name: person_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: person_id
+    datatype: String
+    description: Identifies the unique CRM contact record for a person, using text
+      strings with system prefixes.
+  - name: address_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: address_id
+    datatype: String
+    description: Uniquely identifies a physical address record within the system to
+      distinguish individual locations.
+  - name: state
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: state
+    datatype: String
+    description: Specifies the administrative region or territory associated with
+      a person's location, such as a state or federal district.
+  - name: household_pair
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: household.address_id
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: sql_attribute
+        id: 86168142-3779-4d04-95fd-edde9d90157e
+        ossie_expression: household.address_id
+        sql: SELECT household.address_id, person_home_a.person_id AS person_a_id,
+          person_home_b.person_id AS person_b_id FROM customer.household AS household
+          JOIN customer.person_home AS person_home_a ON household.address_id = person_home_a.address_id
+          JOIN customer.person_home AS person_home_b ON household.address_id = person_home_b.address_id;
+        sql_column_is:
+        - ee7da105-3fe0-4219-8bc6-f90b0a203e7e
+        - 8ff895fc-44e7-4c6b-96d7-f1c989976ef3
+        - 38a1e371-c2cf-44c1-b45c-f8843b80119c
+        sql_source: bridge_table
+        term_id: cebe3342-d5b7-40dd-b2e1-03418c88ebf1
+    description: Links a household to two associated person records, enabling many-to-many
+      relationships between households and individuals.
+- name: record_rule_break
+  source: golden_record.customer.record_rule_break
+  description: A validation rule that flagged a data quality issue in a contact record.
+  fields:
+  - name: record_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: record_id
+    datatype: String
+    description: Identifies the contact record that triggered the data quality issue.
+  - name: check_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: check_name
+    datatype: String
+    description: Specifies the validation rule name that flagged the data quality
+      issue.
+- name: source_record
+  source: golden_record.customer.source_record
+  description: Core account and contact metadata from the CRM system.
+  primary_key:
+  - record_id
+  fields:
+  - name: opened_last_campaign
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: opened_last_campaign
+    datatype: Boolean
+    description: A boolean flag indicating whether the contact opened the most recent
+      marketing campaign.
+  - name: source_table
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: source_table
+    datatype: String
+    description: The specific database table within the source system where the record
+      is stored, such as crm_contacts or erp_customers.
+  - name: crm_parent_row_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: crm_parent_row_id
+    datatype: String
+    description: The parent account identifier linking a subsidiary or related record
+      to its primary parent in the CRM hierarchy.
+  - name: record_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: record_id
+    datatype: String
+    description: A unique identifier that references the account or contact across
+      parent, ultimate parent, and check tables in the CRM system.
+  - name: erp_account_group
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: erp_account_group
+    datatype: String
+    description: The classification of the account relationship in the ERP system,
+      such as sold_to or bill_to.
+  - name: last_form
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: last_form
+    datatype: String
+    description: The last form or channel through which the contact interacted, such
+      as Webinar sign-up, Trade show scan, Contact us, Newsletter, or Brochure download.
+  - name: crm_account_row_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: crm_account_row_id
+    datatype: String
+    description: A unique row identifier for the account within the CRM database,
+      distinct from the global record_id.
+  - name: registration_no
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: registration_no
+    datatype: String
+    description: The official company registration or incorporation number assigned
+      by the regulator.
+  - name: industry
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: industry
+    datatype: String
+    description: The primary business sector or economic activity classification of
+      the entity, such as Healthcare or Manufacturing.
+  - name: website_domain
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: website_domain
+    datatype: String
+    description: The public-facing web domain associated with the company's online
+      presence.
+  - name: erp_sold_to_row_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: erp_sold_to_row_id
+    datatype: String
+    description: The unique identifier for the sold-to party within the ERP financial
+      system.
+  - name: created_at
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: created_at
+    datatype: Date
+    description: The date when the contact record was originally created in the system,
+      formatted as YYYY-MM-DD.
+  - name: company_suffix
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: company_suffix
+    datatype: String
+    description: The corporate suffix, such as SDN BHD or BHD, appended to the company
+      name.
+  - name: postcode
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: postcode
+    datatype: String
+    description: The postal code associated with the contact's address, represented
+      by numeric values such as 63000, 48000, 43300, 43000, and 68000.
+  - name: address_kind
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: address_kind
+    datatype: String
+    description: A categorization of the address purpose, such as business operations,
+      billing correspondence, or personal residence.
+  - name: address_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: address_id
+    datatype: String
+    description: A unique identifier for a physical or mailing address record associated
+      with a customer or contact.
+  - name: state
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: state
+    datatype: String
+    description: The state or federal territory of the contact, with sample values
+      including Selangor and WP Kuala Lumpur.
+  - name: party_type
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: party_type
+    datatype: String
+    description: Indicates whether the entity is an individual person or a corporate
+      organization.
+  - name: city
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: city
+    datatype: String
+    description: The city where the contact is located, identified by names such as
+      Klang, Petaling Jaya, Cyberjaya, Rawang, and Seri Kembangan.
+  - name: job_title
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: job_title
+    datatype: String
+    description: The professional role or designation held by an individual within
+      their organization.
+  - name: company_name
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: company_name
+    datatype: String
+    description: The full legal trading name of the organization as stored in the
+      CRM system.
+  - name: source_system
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: source_system
+    datatype: String
+    description: The originating business system, such as CRM, ERP, or Marketing,
+      that generated the record.
+  - name: source_row_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: source_row_id
+    datatype: String
+    description: A unique row identifier from the source system used to track individual
+      records across integrations, formatted as a 16-character alphanumeric string.
+  - name: updated_at
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: updated_at
+    datatype: Date
+    description: The date when the contact record was last updated, formatted as YYYY-MM-DD.
+  - name: company_name_core
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: company_name_core
+    datatype: String
+    description: The standardized uppercase version of the company name used for matching
+      and deduplication across records.
+  - name: email_consent
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: email_consent
+    datatype: Boolean
+    description: A boolean flag indicating whether the contact has given consent to
+      receive email communications, shown as True or False.
+  - name: employer_name_core
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: employer_name_core
+    datatype: String
+    description: The standardized employer name associated with a contact or user
+      record.
+  - name: customer_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: customer_id
+    datatype: String
+    nonportable_extensions:
+    - vendor_name: NVIDIA_AUTO_ONTOLOGY
+      data:
+        entity: key_column
+nonportable_extensions:
+- vendor_name: NVIDIA_AUTO_ONTOLOGY
+  data:
+    model_name: golden_record
+    native_document:
+      data_layer:
+        databases:
+        - dialect: postgres
+          id: 40945601-10c2-4f1b-bce9-fef4ad5d75c1
+          schemas:
+          - database_name: golden_record
+            id: 116ad0e2-5c09-4c53-a857-40fe092ce59d
+            name: customer
+            tables:
+            - columns:
+              - description: ''
+                id: 49dc2291-92ba-401f-be73-b952ff0aa63c
+                is_nullable: true
+                is_unique: true
+                name: company_id
+                sample_values: []
+                type: text
+              - description: The unique identifier of the parent company associated
+                  with a CRM account, represented as a text string.
+                id: 8d0ae445-b990-47a4-a5f1-51910e61b436
+                is_nullable: true
+                is_unique: false
+                name: parent_company_id
+                sample_values: []
+                type: text
+              description: ''
+              id: 88d98b9b-d97c-4974-a176-76d1ec180591
+              name: company_parent
+              pk: []
+              type: view
+            - columns:
+              - description: ''
+                id: bb7141fb-02fe-457b-a224-8afd2494aa53
+                is_nullable: true
+                is_unique: true
+                name: company_id
+                sample_values: []
+                type: text
+              - description: The top-level organizational account identifier that
+                  serves as the ultimate parent in the account hierarchy.
+                id: 758aca65-6aaf-4a3a-965d-8773e1c5a37a
+                is_nullable: true
+                is_unique: false
+                name: ultimate_parent_id
+                sample_values: []
+                type: text
+              description: ''
+              id: bcff2853-cce9-4330-8b15-5ba1d11bfe77
+              name: company_ultimate_parent
+              pk: []
+              type: view
+            - columns:
+              - description: ''
+                id: 61798745-af35-4b03-9d09-c54716582cfb
+                is_nullable: false
+                is_unique: true
+                name: record_id
+                sample_values:
+                - mkt_contacts:52629933
+                - mkt_contacts:51566696
+                type: text
+              - description: The name of the data quality check that validates the
+                  record, such as 'invalid_email' or 'bad_phone'.
+                id: a20fee4a-82b3-4f80-9390-8df7d8affbb9
+                is_nullable: false
+                is_unique: false
+                name: check_name
+                sample_values:
+                - invalid_email
+                - bad_phone
+                type: text
+              description: ''
+              id: 926d4f7e-6ae4-404c-99e0-fcd8fbe710bf
+              name: contact_check
+              pk:
+              - record_id
+              - check_name
+              type: base table
+            - columns:
+              - description: A unique identifier for each customer, drawn from CRM
+                  or marketing contact systems.
+                id: 653f2eec-83cd-47c3-8add-8b5f951b1d3a
+                is_nullable: true
+                is_unique: true
+                name: customer_id
+                sample_values:
+                - mkt_contacts:51417168
+                - mkt_contacts:52745223
+                type: text
+              - description: Indicates whether the record represents an individual
+                  person or an organization.
+                id: 0f9f8ad1-b474-4ef8-9ef4-0c9798dc1c6e
+                is_nullable: true
+                is_unique: false
+                name: customer_type
+                sample_values:
+                - person
+                - organization
+                type: text
+              - description: The legal business name of the customer entity.
+                id: 841c6c78-4716-4def-9960-7751428262d4
+                is_nullable: true
+                is_unique: true
+                name: name
+                sample_values:
+                - Soon Leong Retail Sdn Bhd
+                - Sinar Jaya Retail Sdn Bhd
+                - Nusa Bestari Services Sdn Bhd
+                - Chin Seng Holdings Bhd
+                type: text
+              - description: The total number of associated records or interactions
+                  linked to the customer.
+                id: 724b8ddb-1fe8-4ee5-a9de-885c792a7356
+                is_nullable: true
+                is_unique: false
+                name: record_count
+                sample_values:
+                - 1
+                - 2
+                - 3
+                - 4
+                type: bigint
+              - description: A flag indicating whether the customer exists in the
+                  Customer Relationship Management system.
+                id: e4dfdecf-a896-491c-a188-5536b7acb9e7
+                is_nullable: true
+                is_unique: false
+                name: in_crm
+                sample_values:
+                - true
+                - false
+                type: boolean
+              - description: A flag indicating whether the customer is registered
+                  in the Enterprise Resource Planning system.
+                id: bd9b52d5-7244-4e4c-b2c3-3dac3ee27530
+                is_nullable: true
+                is_unique: false
+                name: in_erp
+                sample_values:
+                - false
+                - true
+                type: boolean
+              - description: A flag indicating whether the customer has been included
+                  in marketing lists or campaigns.
+                id: aacc45f2-8f26-43a9-b583-0bcb4209405b
+                is_nullable: true
+                is_unique: false
+                name: in_marketing
+                sample_values:
+                - true
+                - false
+                type: boolean
+              - description: The number of marketing-specific records or touches associated
+                  with the customer.
+                id: 86d48274-6f1d-49a3-a168-78558ed57d83
+                is_nullable: true
+                is_unique: false
+                name: marketing_record_count
+                sample_values:
+                - 1
+                - 0
+                - 2
+                - 3
+                type: bigint
+              - description: A flag indicating if the customer has opted out of receiving
+                  any email communications.
+                id: 5b45a003-8356-40f1-ba17-0f06e8843afc
+                is_nullable: true
+                is_unique: false
+                name: any_email_opt_out
+                sample_values:
+                - false
+                - true
+                type: boolean
+              - description: A flag indicating whether the customer opened the most
+                  recent marketing campaign.
+                id: bcfcf8fa-0c60-48cb-ac69-1e17528593d0
+                is_nullable: true
+                is_unique: false
+                name: opened_last_campaign
+                sample_values:
+                - false
+                - true
+                type: boolean
+              description: ''
+              id: 7c8dbac5-ce8c-40e9-bc67-1f808da8fcb0
+              name: golden_customer
+              pk: []
+              type: view
+            - columns:
+              - description: A unique identifier for a physical address, used to distinguish
+                  between different location records.
+                id: 8ff895fc-44e7-4c6b-96d7-f1c989976ef3
+                is_nullable: true
+                is_unique: true
+                name: address_id
+                sample_values:
+                - addr_065994607fb9
+                - addr_58cda6e26604
+                - addr_018de5505495
+                - addr_88d3fd5925ab
+                - addr_d64af09b4e3b
+                type: text
+              - description: The total number of members associated with a specific
+                  record, representing group size or capacity.
+                id: def250cb-5cbf-4fb1-9056-39fedf2d1fea
+                is_nullable: true
+                is_unique: false
+                name: member_count
+                sample_values:
+                - 2
+                - 3
+                type: bigint
+              description: ''
+              id: 85021d29-ec52-4057-9703-a8d56c3bf7af
+              name: household
+              pk: []
+              type: view
+            - columns:
+              - description: ''
+                id: fce41b52-047d-4e9a-a1d6-9ace1f0b368f
+                is_nullable: true
+                is_unique: false
+                name: person_a_id
+                sample_values: []
+                type: text
+              - description: ''
+                id: 728daf26-ac13-4a5d-afd2-8f25c338af8a
+                is_nullable: true
+                is_unique: false
+                name: person_b_id
+                sample_values:
+                - mkt_contacts:51703226
+                - mkt_contacts:51352126
+                - mkt_contacts:51139563
+                - mkt_contacts:51710024
+                - mkt_contacts:51703451
+                type: text
+              - description: ''
+                id: fa7f91ff-c3aa-459d-a660-9ba81e5a0aa6
+                is_nullable: true
+                is_unique: false
+                name: address_id
+                sample_values:
+                - addr_e6d94e1b811b
+                - addr_2052c55f1369
+                - addr_d7ccb4b12e97
+                - addr_d1cf01bd0d95
+                - addr_58cda6e26604
+                type: text
+              description: ''
+              id: 811a286d-67e5-43f4-acdd-386d336e9db3
+              name: household_pair
+              pk: []
+              type: view
+            - columns:
+              - description: ''
+                id: d64d714a-7fac-4628-9a6a-7365ba43e844
+                is_nullable: true
+                is_unique: true
+                name: company_id
+                sample_values: []
+                type: text
+              - description: The count of companies ranked below the current entity
+                  in a hierarchical structure.
+                id: b680c0ad-a3ba-48c7-974b-83c7c0e904b5
+                is_nullable: true
+                is_unique: false
+                name: companies_below
+                sample_values:
+                - 3
+                - 4
+                - 5
+                type: bigint
+              description: ''
+              id: d0719446-17d7-4858-8ec2-4f6d42bafbc6
+              name: key_account
+              pk: []
+              type: view
+            - columns:
+              - description: ''
+                id: 0728f66a-e9e5-4446-8e8d-5b1ed9feb7d5
+                is_nullable: true
+                is_unique: false
+                name: person_id
+                sample_values: []
+                type: text
+              - description: ''
+                id: fa1b7abe-081d-41f8-b26c-58edda4d4184
+                is_nullable: true
+                is_unique: false
+                name: company_id
+                sample_values: []
+                type: text
+              - description: The origin system or category of the linked entity, such
+                  as a CRM account or marketing company name.
+                id: b9695c8c-d4c6-4220-86d2-86a7f2590b49
+                is_nullable: true
+                is_unique: false
+                name: link_source
+                sample_values:
+                - crm_account
+                - marketing_company_name
+                type: text
+              description: ''
+              id: 43c43496-9055-4a0b-99fe-54bdac6ec43d
+              name: person_employer
+              pk: []
+              type: view
+            - columns:
+              - description: A unique identifier for a person in the CRM system, represented
+                  as a text string with CRM contact prefixes.
+                id: 38a1e371-c2cf-44c1-b45c-f8843b80119c
+                is_nullable: true
+                is_unique: true
+                name: person_id
+                sample_values: []
+                type: text
+              - description: A unique text identifier for a physical address record,
+                  used to distinguish individual addresses in the system.
+                id: ee7da105-3fe0-4219-8bc6-f90b0a203e7e
+                is_nullable: true
+                is_unique: false
+                name: address_id
+                sample_values:
+                - addr_e6d94e1b811b
+                - addr_2052c55f1369
+                - addr_d7ccb4b12e97
+                - addr_d1cf01bd0d95
+                - addr_58cda6e26604
+                type: text
+              - description: A numeric postal code used to identify geographic regions
+                  for mailing or location-based filtering.
+                id: 67413cd5-c3a9-4999-96d8-659d4e086d1d
+                is_nullable: true
+                is_unique: false
+                name: postcode
+                sample_values:
+                - '43000'
+                - '68000'
+                - '43300'
+                - '43650'
+                - '63000'
+                type: text
+              - description: The administrative region or territory associated with
+                  a person's location, such as a state or federal district.
+                id: 0a1c6c2e-262a-4ffc-814e-5863b2f5bd73
+                is_nullable: true
+                is_unique: false
+                name: state
+                sample_values:
+                - Selangor
+                - WP Kuala Lumpur
+                type: text
+              description: ''
+              id: 80aaac89-82d6-4874-8055-87680a996266
+              name: person_home
+              pk: []
+              type: view
+            - columns:
+              - description: A unique identifier for a contact record, combining IDs
+                  from marketing and CRM systems.
+                id: d65f7d60-5768-4a17-b384-b7f25941e07f
+                is_nullable: true
+                is_unique: true
+                name: record_id
+                sample_values:
+                - mkt_contacts:52629933
+                - mkt_contacts:51566696
+                type: text
+              - description: The name of a validation rule used to flag data quality
+                  issues in contact records.
+                id: 4cd4418e-9d1f-47c0-99b4-f73f22939c92
+                is_nullable: true
+                is_unique: false
+                name: check_name
+                sample_values:
+                - invalid_email
+                - bad_phone
+                - contact_without_company
+                - self_parent
+                type: text
+              description: ''
+              id: ab793cc7-a37d-4d9a-887d-67db3e56cd57
+              name: record_rule_break
+              pk: []
+              type: view
+            - columns:
+              - description: A unique identifier for each account record in the CRM
+                  system.
+                id: 4e309f7f-973d-4272-9ee6-7d54673131e9
+                is_nullable: false
+                is_unique: true
+                name: record_id
+                sample_values: []
+                type: text
+              - description: The originating business system (e.g., CRM, ERP, Marketing)
+                  that generated the record.
+                id: 928c09c8-6e62-4d1a-bf00-6febf921d357
+                is_nullable: false
+                is_unique: false
+                name: source_system
+                sample_values:
+                - crm
+                - erp
+                - marketing
+                type: text
+              - description: The specific database table within the source system
+                  where the record is stored.
+                id: 45b9c7ed-a588-4720-94bb-f1c1586a8b87
+                is_nullable: false
+                is_unique: false
+                name: source_table
+                sample_values:
+                - crm_contacts
+                - crm_accounts
+                - erp_customers
+                - mkt_contacts
+                type: text
+              - description: A unique identifier for a row within the source system,
+                  used to track individual records across integrations.
+                id: d00018a1-e232-4f0b-b839-416c5f1dec51
+                is_nullable: false
+                is_unique: true
+                name: source_row_id
+                sample_values:
+                - 0015g0UuAeMNVy6AAA
+                - 0015g0hgelGAoWCAAA
+                - 0015g0jTqpHjRz5AAA
+                - 0015g19rnP7ep5AAAA
+                - 0015g1twPsCX3P3AAA
+                type: text
+              - description: Indicates whether the entity is an individual person
+                  or a corporate organization.
+                id: dd1e987e-de96-4804-a8f6-2d496125904a
+                is_nullable: false
+                is_unique: false
+                name: party_type
+                sample_values:
+                - person
+                - organization
+                type: text
+              - description: ''
+                id: 674ea67f-a0eb-4848-8c14-1706155eb07f
+                is_nullable: false
+                is_unique: false
+                name: customer_id
+                sample_values: []
+                type: text
+              - description: The full legal trading name of the organization as stored
+                  in the CRM.
+                id: 85cf7ba5-9888-40a5-b86f-e8942f190f8f
+                is_nullable: true
+                is_unique: false
+                name: company_name
+                sample_values:
+                - Chin Seng Healthcare Sdn Bhd
+                - Chin Leong Healthcare Sdn Bhd
+                - Nusa Bestari Group Bhd
+                type: text
+              - description: The standardized uppercase version of the company name
+                  used for matching and deduplication.
+                id: 07812737-4e04-4b45-9bb1-fcd883630ead
+                is_nullable: true
+                is_unique: false
+                name: company_name_core
+                sample_values:
+                - CHIN SENG HEALTHCARE
+                - CHIN LEONG HEALTHCARE
+                - NUSA BESTARI GROUP
+                - DAMAI BESTARI CONSTRUCTION
+                type: text
+              - description: The corporate suffix (e.g., SDN BHD or BHD) appended
+                  to the company name.
+                id: e5f8a412-528e-4879-8d2b-cee62b5f0588
+                is_nullable: true
+                is_unique: false
+                name: company_suffix
+                sample_values:
+                - SDN BHD
+                - BHD
+                type: text
+              - description: The official company registration or incorporation number
+                  assigned by the regulator.
+                id: fd610de3-5048-4a93-bed3-c04e829df563
+                is_nullable: true
+                is_unique: false
+                name: registration_no
+                sample_values:
+                - '201701014004'
+                - '200001047095'
+                - '200901082580'
+                - '199501056909'
+                - '198501029838'
+                type: text
+              - description: The public-facing web domain associated with the company's
+                  online presence.
+                id: a6cb7d9d-7a99-4374-b775-265838e8d0b6
+                is_nullable: true
+                is_unique: false
+                name: website_domain
+                sample_values:
+                - bayubestari.com.my
+                - yewheng.com.my
+                - terataicempaka.com.my
+                - nusabestari.com.my
+                - chinseng.com.my
+                type: text
+              - description: The primary business sector or economic activity classification
+                  of the entity.
+                id: 37987a4e-9060-454f-af81-84405e43d2dd
+                is_nullable: true
+                is_unique: false
+                name: industry
+                sample_values:
+                - Investment Holding
+                - Manufacturing
+                - Healthcare
+                - Business Services
+                - Transportation & Logistics
+                type: text
+              - description: The parent account identifier linking a subsidiary or
+                  related record to its primary parent in the CRM hierarchy.
+                id: a7ab37df-e500-4075-8786-ba94e9d18fd2
+                is_nullable: true
+                is_unique: false
+                name: crm_parent_row_id
+                sample_values:
+                - 0015gzgSHp12h48AAA
+                - 0015g4C2wmgC6KWAAA
+                - 0015g5smg8v11kQAAA
+                - 0015g6LhXBEebjYAAA
+                - 0015gIpv23g3dFyAAA
+                type: text
+              - description: A unique row identifier for the account within the CRM
+                  database, distinct from the global record_id.
+                id: 6aefd0f3-5b87-4a7b-84a5-289104516db4
+                is_nullable: true
+                is_unique: false
+                name: crm_account_row_id
+                sample_values:
+                - 0015grTuJafITJ2AAA
+                - 0015gbrBB9XwbcTAAA
+                - 0015goxUIDhK8THAAA
+                - 0015gBPvZVhReSRAAA
+                - 0015g3qXKo8wAO2AAA
+                type: text
+              - description: The classification of the account relationship in the
+                  ERP system, such as the party responsible for payment or receipt.
+                id: d5eccc9d-4d55-4d96-a44c-3981d6694627
+                is_nullable: true
+                is_unique: false
+                name: erp_account_group
+                sample_values:
+                - sold_to
+                - bill_to
+                type: text
+              - description: The unique identifier for the sold-to party within the
+                  ERP financial system.
+                id: 10ff9474-a8c1-479f-9bd4-67e11bb83fab
+                is_nullable: true
+                is_unique: true
+                name: erp_sold_to_row_id
+                sample_values:
+                - '0000100001'
+                - '0000100015'
+                - 0000100019
+                - '0000100024'
+                - '0000100036'
+                type: text
+              - description: The core or standardized name of the employer associated
+                  with a contact or user record.
+                id: 46071adb-d965-44b6-9b7e-daff37506cd5
+                is_nullable: true
+                is_unique: false
+                name: employer_name_core
+                sample_values: []
+                type: text
+              - description: The professional role or designation held by an individual
+                  within their organization.
+                id: c94299e3-633f-4e0f-b933-c21a1fe07027
+                is_nullable: true
+                is_unique: false
+                name: job_title
+                sample_values:
+                - Account Executive
+                - Operations Executive
+                - Finance Manager
+                - Marketing Executive
+                - Operations Manager
+                type: text
+              - description: A categorization of the address purpose, such as business
+                  operations, billing correspondence, or personal residence.
+                id: 888e75c1-38f2-43ab-9af9-80afcaa0deeb
+                is_nullable: true
+                is_unique: false
+                name: address_kind
+                sample_values:
+                - business
+                - billing
+                - home
+                type: text
+              - description: A unique identifier for a physical or mailing address
+                  record associated with a customer or contact.
+                id: 71532d74-03e7-4c97-845a-9314be50f65d
+                is_nullable: true
+                is_unique: false
+                name: address_id
+                sample_values:
+                - addr_b02083cba05d
+                - addr_12b1941c3830
+                - addr_6f84a1985a76
+                - addr_57c409cdaf99
+                - addr_a3a0c14f253c
+                type: text
+              - description: The city where the contact is located, identified by
+                  names such as Klang, Petaling Jaya, Cyberjaya, Rawang, and Seri
+                  Kembangan.
+                id: e06331dd-fcf4-4315-bc9d-3c7c820f814c
+                is_nullable: true
+                is_unique: false
+                name: city
+                sample_values:
+                - Klang
+                - Petaling Jaya
+                - Cyberjaya
+                - Rawang
+                - Seri Kembangan
+                type: text
+              - description: The postal code associated with the contact's address,
+                  represented by values like 63000, 48000, 43300, 43000, and 68000.
+                id: 4f67f038-5cfe-49e1-bd1e-6840232ea09f
+                is_nullable: true
+                is_unique: false
+                name: postcode
+                sample_values:
+                - '63000'
+                - '48000'
+                - '43300'
+                - '43000'
+                - '68000'
+                type: text
+              - description: The state or federal territory of the contact, with sample
+                  values including Selangor and WP Kuala Lumpur.
+                id: f69a9a2e-e574-4102-8084-2de18c6ac2dc
+                is_nullable: true
+                is_unique: false
+                name: state
+                sample_values:
+                - Selangor
+                - WP Kuala Lumpur
+                type: text
+              - description: Indicates whether the contact has given consent to receive
+                  email communications, shown as True or False.
+                id: 81857bd7-bfc4-4a10-97f5-513dd9423173
+                is_nullable: true
+                is_unique: false
+                name: email_consent
+                sample_values:
+                - true
+                - false
+                type: boolean
+              - description: A boolean flag indicating whether the contact opened
+                  the most recent marketing campaign.
+                id: 51971e62-e107-4016-8b42-c2fe9f1578b9
+                is_nullable: true
+                is_unique: false
+                name: opened_last_campaign
+                sample_values: []
+                type: boolean
+              - description: The last form or channel through which the contact interacted,
+                  with sample values such as Webinar sign-up, Trade show scan, Contact
+                  us, Newsletter, and Brochure download.
+                id: 704e9324-6393-45b6-9b44-b201793e75f3
+                is_nullable: true
+                is_unique: false
+                name: last_form
+                sample_values:
+                - Webinar sign-up
+                - Trade show scan
+                - Contact us
+                - Newsletter
+                - Brochure download
+                type: text
+              - description: The date when the contact record was originally created
+                  in the system.
+                id: 9c9fa9d5-3188-47bf-a182-e3e71a49d21f
+                is_nullable: true
+                is_unique: false
+                name: created_at
+                sample_values: []
+                type: date
+              - description: The date when the contact record was last updated.
+                id: 26987a22-88a9-4466-984e-9247e191d593
+                is_nullable: true
+                is_unique: false
+                name: updated_at
+                sample_values: []
+                type: date
+              description: ''
+              id: b313d644-4aac-4511-bdfb-1517555cdb91
+              name: source_record
+              pk:
+              - record_id
+              type: base table
+        foreign_keys:
+        - source_column_id: 61798745-af35-4b03-9d09-c54716582cfb
+          target_column_id: 4e309f7f-973d-4272-9ee6-7d54673131e9
+        joins: []
+      semantic_layer:
+        custom_analyses: []
+        semantic_fks:
+        - column_attribute_id: 68cef9e8-b471-4f17-828b-a5ebf0f5b62d
+          column_id: fa7f91ff-c3aa-459d-a660-9ba81e5a0aa6
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: 0.4262605862130959
+        - column_attribute_id: 114925dd-bd79-4806-a243-2efddffeeef8
+          column_id: d64d714a-7fac-4628-9a6a-7365ba43e844
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: The foreign key column is company_id on the key_account table.
+            The candidate with column_id 114925dd-bd79-4806-a243-2efddffeeef8 is described
+            as "Record ID of Term Source Record" and is a "unique identifier for each
+            account record in the CRM system." This matches the expected semantics
+            of a company identifier in a key_account table. The other candidates are
+            either Term Record Rule Break IDs or Customer IDs, which do not align
+            with the company_id context. Therefore, 114925dd-bd79-4806-a243-2efddffeeef8
+            is the confident match.
+          use_in_join_paths: true
+          vector_distance: 0.7109239871687882
+        - column_attribute_id: 114925dd-bd79-4806-a243-2efddffeeef8
+          column_id: bb7141fb-02fe-457b-a224-8afd2494aa53
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: 0.7109239871687882
+        - column_attribute_id: 3596c3da-ae08-4c36-ab70-d6c801e165ed
+          column_id: fce41b52-047d-4e9a-a1d6-9ace1f0b368f
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: 0.5606810411589112
+        - column_attribute_id: 3596c3da-ae08-4c36-ab70-d6c801e165ed
+          column_id: 728daf26-ac13-4a5d-afd2-8f25c338af8a
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: false
+          vector_distance: 0.6530610322445205
+        - column_attribute_id: 114925dd-bd79-4806-a243-2efddffeeef8
+          column_id: fa1b7abe-081d-41f8-b26c-58edda4d4184
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: 0.7109239871687882
+        - column_attribute_id: 114925dd-bd79-4806-a243-2efddffeeef8
+          column_id: 61798745-af35-4b03-9d09-c54716582cfb
+          containment: null
+          join_verified: null
+          method: declared
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: null
+        - column_attribute_id: 114925dd-bd79-4806-a243-2efddffeeef8
+          column_id: 49dc2291-92ba-401f-be73-b952ff0aa63c
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: 0.7109239871687882
+        - column_attribute_id: 9f41a8cd-77c4-4c4f-9664-2c9e0a4112cf
+          column_id: 674ea67f-a0eb-4848-8c14-1706155eb07f
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: true
+          vector_distance: 0.43162464957800273
+        - column_attribute_id: 114925dd-bd79-4806-a243-2efddffeeef8
+          column_id: 0728f66a-e9e5-4446-8e8d-5b1ed9feb7d5
+          containment: 1.0
+          join_verified: true
+          method: value_confirmed
+          rationale: null
+          use_in_join_paths: false
+          vector_distance: 0.6705187629248651
+        sql_attributes:
+          bridge_table:
+          - description: Links a household to two associated person records, enabling
+              many-to-many relationships between households and individuals.
+            id: 86168142-3779-4d04-95fd-edde9d90157e
+            name: Household Pair
+            sql: SELECT household.address_id, person_home_a.person_id AS person_a_id,
+              person_home_b.person_id AS person_b_id FROM customer.household AS household
+              JOIN customer.person_home AS person_home_a ON household.address_id =
+              person_home_a.address_id JOIN customer.person_home AS person_home_b
+              ON household.address_id = person_home_b.address_id;
+            sql_column_is:
+            - ee7da105-3fe0-4219-8bc6-f90b0a203e7e
+            - 8ff895fc-44e7-4c6b-96d7-f1c989976ef3
+            - 38a1e371-c2cf-44c1-b45c-f8843b80119c
+            term_id: cebe3342-d5b7-40dd-b2e1-03418c88ebf1
+          manual: []
+          sql: []
+          table: []
+        terms:
+        - columns_attributes:
+          - column_id: a20fee4a-82b3-4f80-9390-8df7d8affbb9
+            description: The check_name field identifies the specific data quality
+              validation performed on a contact record, such as invalid_email or bad_phone.
+            id: 8eb89939-55d6-4cb6-aacd-95f21ae603a6
+            name: Check Name
+          description: The name of the data quality check that validates the record.
+          generation_note: null
+          generation_status: generated
+          id: 85ce751c-b247-492a-b9e1-156647bdf1cc
+          name: Check Name
+          represents:
+          - 926d4f7e-6ae4-404c-99e0-fcd8fbe710bf
+        - columns_attributes:
+          - column_id: 8d0ae445-b990-47a4-a5f1-51910e61b436
+            description: The parent company identifier uniquely identifies the hierarchical
+              parent organization linked to a CRM account.
+            id: 964711dc-d6f0-4fc5-bc76-d7cda47214bc
+            name: Parent Company ID
+          description: Represents the hierarchical parent company associated with
+            a CRM account.
+          generation_note: null
+          generation_status: generated
+          id: 7dcd8ae1-c609-414c-8972-83eb1b223c42
+          name: Company Parent
+          represents:
+          - 88d98b9b-d97c-4974-a176-76d1ec180591
+        - columns_attributes:
+          - column_id: 758aca65-6aaf-4a3a-965d-8773e1c5a37a
+            description: The ultimate_parent_id uniquely identifies the top-level
+              organizational account that serves as the root of the account hierarchy.
+            id: bf15a60f-f2a0-47cb-8fa7-d605250bc9c4
+            name: Ultimate Parent ID
+          description: ''
+          generation_note: null
+          generation_status: generated
+          id: 5941a36d-f921-489a-a3b8-49e0120af812
+          name: Company Ultimate Parent
+          represents:
+          - bcff2853-cce9-4330-8b15-5ba1d11bfe77
+        - columns_attributes:
+          - column_id: e4dfdecf-a896-491c-a188-5536b7acb9e7
+            description: A boolean flag indicating whether the customer exists in
+              the Customer Relationship Management system.
+            id: 0264ba69-c0ea-4a84-925b-b2a2693f78c6
+            name: In CRM
+          - column_id: aacc45f2-8f26-43a9-b583-0bcb4209405b
+            description: A boolean flag indicating whether the customer has been included
+              in marketing lists or campaigns.
+            id: 21c07e27-0d91-4a9e-b012-1b8190ce57c2
+            name: In Marketing
+          - column_id: 653f2eec-83cd-47c3-8add-8b5f951b1d3a
+            description: A unique text identifier drawn from CRM or marketing systems
+              that identifies the customer who placed an order.
+            id: 9f41a8cd-77c4-4c4f-9664-2c9e0a4112cf
+            name: Customer ID
+          - column_id: bcfcf8fa-0c60-48cb-ac69-1e17528593d0
+            description: A boolean flag indicating whether the customer opened the
+              most recent marketing campaign.
+            id: a5b3165f-4322-487e-9a83-1aa0be31ae73
+            name: Opened Last Campaign
+          - column_id: 0f9f8ad1-b474-4ef8-9ef4-0c9798dc1c6e
+            description: A text field indicating whether the record represents an
+              individual person or an organization.
+            id: b4c0fece-e96b-4b7a-92f2-3ecc47a50493
+            name: Customer Type
+          - column_id: 841c6c78-4716-4def-9960-7751428262d4
+            description: The legal business name of the customer entity, such as a
+              company or retail entity.
+            id: c5b77db6-d304-4835-889c-4cfced279705
+            name: Customer Name
+          - column_id: 724b8ddb-1fe8-4ee5-a9de-885c792a7356
+            description: A count of the total associated records or interactions linked
+              to the customer.
+            id: dad1b280-bc51-40cb-b994-e482499a953f
+            name: Record Count
+          - column_id: bd9b52d5-7244-4e4c-b2c3-3dac3ee27530
+            description: A boolean flag indicating whether the customer is registered
+              in the Enterprise Resource Planning system.
+            id: e46b9a96-c092-4a65-a74a-e6581a3d72df
+            name: In ERP
+          - column_id: 86d48274-6f1d-49a3-a168-78558ed57d83
+            description: A count of marketing-specific records or touches associated
+              with the customer.
+            id: e9358c88-077d-4bac-b11a-56489724e4d3
+            name: Marketing Record Count
+          - column_id: 5b45a003-8356-40f1-ba17-0f06e8843afc
+            description: A boolean flag indicating if the customer has opted out of
+              receiving any email communications.
+            id: ee816247-3652-4134-bdf0-503753ef9980
+            name: Email Opt Out
+          description: Core customer entity with CRM/ERP/marketing membership flags
+            and interaction counts.
+          generation_note: null
+          generation_status: generated
+          id: 8d9114a6-6506-42c8-9ca6-adae4d8a03f9
+          name: Golden Customer
+          represents:
+          - 7c8dbac5-ce8c-40e9-bc67-1f808da8fcb0
+        - columns_attributes:
+          - column_id: 8ff895fc-44e7-4c6b-96d7-f1c989976ef3
+            description: A unique identifier for a physical address that distinguishes
+              location records and is referenced by household pair records.
+            id: 68cef9e8-b471-4f17-828b-a5ebf0f5b62d
+            name: Address ID
+          - column_id: def250cb-5cbf-4fb1-9056-39fedf2d1fea
+            description: The total number of members associated with a household record,
+              representing the group size or capacity of the family unit.
+            id: a699963e-7e76-4f5c-a1d3-c4be4afed964
+            name: Member Count
+          description: A grouping of members sharing a common residence.
+          generation_note: null
+          generation_status: generated
+          id: 94f8715d-d33d-4208-9db7-7d2824362908
+          name: Household
+          represents:
+          - 85021d29-ec52-4057-9703-a8d56c3bf7af
+        - columns_attributes:
+          - column_id: b680c0ad-a3ba-48c7-974b-83c7c0e904b5
+            description: The count of companies ranked below the current entity in
+              a hierarchical structure, indicating the number of subordinate companies
+              within the key account's organizational hierarchy.
+            id: 0340b1c9-3641-4417-8ebd-120ab90577be
+            name: Companies Below
+          description: Represents a key account entity in the system.
+          generation_note: null
+          generation_status: generated
+          id: 9c267725-08f6-472c-ae4a-6a2c0e353ad8
+          name: Key Account
+          represents:
+          - d0719446-17d7-4858-8ec2-4f6d42bafbc6
+        - columns_attributes:
+          - column_id: b9695c8c-d4c6-4220-86d2-86a7f2590b49
+            description: Identifies the origin system or category that created the
+              person-employer link, such as a CRM account or marketing company name.
+            id: 4b244928-d8ac-43d3-bff8-54d24458b280
+            name: Link Source
+          description: Links a person to their employer information.
+          generation_note: null
+          generation_status: generated
+          id: 83c6a88f-f4fe-466f-841e-e5c1f769d351
+          name: Person Employer
+          represents:
+          - 43c43496-9055-4a0b-99fe-54bdac6ec43d
+        - columns_attributes:
+          - column_id: 67413cd5-c3a9-4999-96d8-659d4e086d1d
+            description: Represents the numeric postal code used for geographic region
+              identification and mailing purposes.
+            id: 0d7e5579-50a4-4f0d-a465-3ae549410802
+            name: Postal Code
+          - column_id: 38a1e371-c2cf-44c1-b45c-f8843b80119c
+            description: Identifies the unique CRM contact record for a person, using
+              text strings with system prefixes.
+            id: 3596c3da-ae08-4c36-ab70-d6c801e165ed
+            name: Person ID
+          - column_id: ee7da105-3fe0-4219-8bc6-f90b0a203e7e
+            description: Uniquely identifies a physical address record within the
+              system to distinguish individual locations.
+            id: 3f738801-057b-4096-bced-c213cc4e4725
+            name: addressId
+          - column_id: 0a1c6c2e-262a-4ffc-814e-5863b2f5bd73
+            description: Specifies the administrative region or territory associated
+              with a person's location, such as a state or federal district.
+            id: 5d9fd038-b01c-4919-804f-6e8442aa29c9
+            name: State
+          description: Core residential information for a person in the CRM system.
+          generation_note: null
+          generation_status: generated
+          id: cebe3342-d5b7-40dd-b2e1-03418c88ebf1
+          name: Person Home
+          represents:
+          - 80aaac89-82d6-4874-8055-87680a996266
+        - columns_attributes:
+          - column_id: d65f7d60-5768-4a17-b384-b7f25941e07f
+            description: Identifies the contact record that triggered the data quality
+              issue.
+            id: 4e0d7899-1100-4005-8c70-f75048220b5f
+            name: Record ID
+          - column_id: 4cd4418e-9d1f-47c0-99b4-f73f22939c92
+            description: Specifies the validation rule name that flagged the data
+              quality issue.
+            id: c71ccb91-aebd-4458-9a04-edacec4e60d4
+            name: Check Name
+          description: A validation rule that flagged a data quality issue in a contact
+            record.
+          generation_note: null
+          generation_status: generated
+          id: 3e6d8ccd-576a-4a6b-bd22-6d804c62d9ef
+          name: Record Rule Break
+          represents:
+          - ab793cc7-a37d-4d9a-887d-67db3e56cd57
+        - columns_attributes:
+          - column_id: 51971e62-e107-4016-8b42-c2fe9f1578b9
+            description: A boolean flag indicating whether the contact opened the
+              most recent marketing campaign.
+            id: 0888aed4-1351-4ed7-b1b9-a0128a436428
+            name: Opened Last Campaign
+          - column_id: 45b9c7ed-a588-4720-94bb-f1c1586a8b87
+            description: The specific database table within the source system where
+              the record is stored, such as crm_contacts or erp_customers.
+            id: 09f95808-852c-466e-9cdf-8f8fee50886e
+            name: sourceTable
+          - column_id: a7ab37df-e500-4075-8786-ba94e9d18fd2
+            description: The parent account identifier linking a subsidiary or related
+              record to its primary parent in the CRM hierarchy.
+            id: 0a9a7cad-5db2-4653-ae20-ad2193d6db1d
+            name: CRM Parent Row ID
+          - column_id: 4e309f7f-973d-4272-9ee6-7d54673131e9
+            description: A unique identifier that references the account or contact
+              across parent, ultimate parent, and check tables in the CRM system.
+            id: 114925dd-bd79-4806-a243-2efddffeeef8
+            name: Record ID
+          - column_id: d5eccc9d-4d55-4d96-a44c-3981d6694627
+            description: The classification of the account relationship in the ERP
+              system, such as sold_to or bill_to.
+            id: 14d2c9a7-445c-43e0-ac88-3b53c93fcace
+            name: ERP Account Group
+          - column_id: 704e9324-6393-45b6-9b44-b201793e75f3
+            description: The last form or channel through which the contact interacted,
+              such as Webinar sign-up, Trade show scan, Contact us, Newsletter, or
+              Brochure download.
+            id: 2bd5feae-e9cd-49ad-b67c-c226f2921594
+            name: Last Form
+          - column_id: 6aefd0f3-5b87-4a7b-84a5-289104516db4
+            description: A unique row identifier for the account within the CRM database,
+              distinct from the global record_id.
+            id: 2e442269-cbd1-4e4c-b6ee-894556530a73
+            name: CRM Account Row ID
+          - column_id: fd610de3-5048-4a93-bed3-c04e829df563
+            description: The official company registration or incorporation number
+              assigned by the regulator.
+            id: 30f0f3f2-8c45-489d-912c-24dcffca919f
+            name: Registration No
+          - column_id: 37987a4e-9060-454f-af81-84405e43d2dd
+            description: The primary business sector or economic activity classification
+              of the entity, such as Healthcare or Manufacturing.
+            id: 47769f37-8291-443a-bd6c-260f17bb57fa
+            name: Industry
+          - column_id: a6cb7d9d-7a99-4374-b775-265838e8d0b6
+            description: The public-facing web domain associated with the company's
+              online presence.
+            id: 5af198a6-887d-4b46-803d-5615bc1ead4d
+            name: Website Domain
+          - column_id: 10ff9474-a8c1-479f-9bd4-67e11bb83fab
+            description: The unique identifier for the sold-to party within the ERP
+              financial system.
+            id: 5b3d3f12-1644-4269-8838-a3a4baca7a63
+            name: ERP Sold To Row ID
+          - column_id: 9c9fa9d5-3188-47bf-a182-e3e71a49d21f
+            description: The date when the contact record was originally created in
+              the system, formatted as YYYY-MM-DD.
+            id: 8ed368c9-fb2c-4fa0-b05c-1b6a894f1cf6
+            name: Created At
+          - column_id: e5f8a412-528e-4879-8d2b-cee62b5f0588
+            description: The corporate suffix, such as SDN BHD or BHD, appended to
+              the company name.
+            id: 946084bb-40da-422b-8356-38b251af4398
+            name: Company Suffix
+          - column_id: 4f67f038-5cfe-49e1-bd1e-6840232ea09f
+            description: The postal code associated with the contact's address, represented
+              by numeric values such as 63000, 48000, 43300, 43000, and 68000.
+            id: 98b183f0-4093-4cac-bb7d-1e93fd48b25b
+            name: Postcode
+          - column_id: 888e75c1-38f2-43ab-9af9-80afcaa0deeb
+            description: A categorization of the address purpose, such as business
+              operations, billing correspondence, or personal residence.
+            id: 9d5946f6-3604-44c9-9700-dd40349016e5
+            name: Address Kind
+          - column_id: 71532d74-03e7-4c97-845a-9314be50f65d
+            description: A unique identifier for a physical or mailing address record
+              associated with a customer or contact.
+            id: aad2b5b4-2ab3-4a96-8ccc-6d31e6add25f
+            name: addressId
+          - column_id: f69a9a2e-e574-4102-8084-2de18c6ac2dc
+            description: The state or federal territory of the contact, with sample
+              values including Selangor and WP Kuala Lumpur.
+            id: b96dc6f7-2d2f-415d-a93a-2eeec8e0b8a4
+            name: State
+          - column_id: dd1e987e-de96-4804-a8f6-2d496125904a
+            description: Indicates whether the entity is an individual person or a
+              corporate organization.
+            id: bde67f47-167b-4982-9bdd-99418bf9e2f1
+            name: Party Type
+          - column_id: e06331dd-fcf4-4315-bc9d-3c7c820f814c
+            description: The city where the contact is located, identified by names
+              such as Klang, Petaling Jaya, Cyberjaya, Rawang, and Seri Kembangan.
+            id: c97b7f62-2a85-4af5-ada1-7a6d980a1b6a
+            name: City
+          - column_id: c94299e3-633f-4e0f-b933-c21a1fe07027
+            description: The professional role or designation held by an individual
+              within their organization.
+            id: d3caee01-e746-4ff6-ad88-0c69861063b2
+            name: Job Title
+          - column_id: 85cf7ba5-9888-40a5-b86f-e8942f190f8f
+            description: The full legal trading name of the organization as stored
+              in the CRM system.
+            id: e59aa113-d848-4810-8d51-82ac709b3c46
+            name: Company Name
+          - column_id: 928c09c8-6e62-4d1a-bf00-6febf921d357
+            description: The originating business system, such as CRM, ERP, or Marketing,
+              that generated the record.
+            id: e9b39577-24a1-494f-85e5-43ae762555dc
+            name: sourceSystem
+          - column_id: d00018a1-e232-4f0b-b839-416c5f1dec51
+            description: A unique row identifier from the source system used to track
+              individual records across integrations, formatted as a 16-character
+              alphanumeric string.
+            id: ebde5e7c-697d-4a0c-acd9-d8862a6f49d0
+            name: sourceRowId
+          - column_id: 26987a22-88a9-4466-984e-9247e191d593
+            description: The date when the contact record was last updated, formatted
+              as YYYY-MM-DD.
+            id: efb78dcd-af69-41c2-9052-339eb3d055a6
+            name: Updated At
+          - column_id: 07812737-4e04-4b45-9bb1-fcd883630ead
+            description: The standardized uppercase version of the company name used
+              for matching and deduplication across records.
+            id: f06b1b70-f953-4f0a-9fb8-6191e6b8e658
+            name: Company Name Core
+          - column_id: 81857bd7-bfc4-4a10-97f5-513dd9423173
+            description: A boolean flag indicating whether the contact has given consent
+              to receive email communications, shown as True or False.
+            id: f0f45fa4-116a-457a-b69e-7604d29db96c
+            name: Email Consent
+          - column_id: 46071adb-d965-44b6-9b7e-daff37506cd5
+            description: The standardized employer name associated with a contact
+              or user record.
+            id: f6a504cc-d888-4c4a-80f2-c86e7be4dd0e
+            name: Employer Name Core
+          description: Core account and contact metadata from the CRM system.
+          generation_note: null
+          generation_status: generated
+          id: 0b2d1d2d-3414-4741-b5b7-50f50b10ef56
+          name: Source Record
+          represents:
+          - b313d644-4aac-4511-bdfb-1517555cdb91
+      zones: []
+relationships:
+- name: check_name_record_id_to_source_record
+  from: check_name
+  to: source_record
+  from_columns:
+  - record_id
+  to_columns:
+  - record_id
+- name: key_account_company_id_to_source_record
+  from: key_account
+  to: source_record
+  from_columns:
+  - company_id
+  to_columns:
+  - record_id
+- name: company_ultimate_parent_company_id_to_source_record
+  from: company_ultimate_parent
+  to: source_record
+  from_columns:
+  - company_id
+  to_columns:
+  - record_id
+- name: person_employer_company_id_to_source_record
+  from: person_employer
+  to: source_record
+  from_columns:
+  - company_id
+  to_columns:
+  - record_id
+- name: person_employer_person_id_to_source_record
+  from: person_employer
+  to: source_record
+  from_columns:
+  - person_id
+  to_columns:
+  - record_id
+- name: company_parent_company_id_to_source_record
+  from: company_parent
+  to: source_record
+  from_columns:
+  - company_id
+  to_columns:
+  - record_id
+- name: source_record_customer_id_to_golden_customer
+  from: source_record
+  to: golden_customer
+  from_columns:
+  - customer_id
+  to_columns:
+  - customer_id

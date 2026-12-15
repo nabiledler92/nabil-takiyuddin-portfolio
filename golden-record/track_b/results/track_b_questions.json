@@ -1,0 +1,270 @@
+{
+  "questions": 17,
+  "answers": 51,
+  "right": 13,
+  "share_right": 0.2549,
+  "questions_right_every_run": 2,
+  "right_vs_ceiling": 38,
+  "questions_right_vs_ceiling_every_run": 10,
+  "questions_where_data_ceiling_matches_truth": 6,
+  "median_seconds": 54.2,
+  "per_question": [
+    {
+      "id": "Q01",
+      "truth": 258,
+      "data_ceiling": 258,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 2,
+      "right_vs_ceiling": 2,
+      "answers": [
+        "The query counts distinct company names from the customer.source_record table where the source system is CRM, ERP, or marketing. This gives the total number of ",
+        "The query counts distinct company names from the golden_customer table where the customer record has a flag indicating presence in the CRM, ERP, or marketing sy",
+        "The count of 258 distinct companies was computed from the customer.golden_customer table. Each record represents a consolidated customer entity with boolean fla"
+      ],
+      "median_seconds": 71.2
+    },
+    {
+      "id": "Q02",
+      "truth": 1041,
+      "data_ceiling": 1052,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "The query counts 1,052 distinct individuals (customer_type = 'person') who appear in at least one of the three systems (CRM, ERP, Marketing) as indicated by the",
+        "This query counts the number of distinct individuals (people) who appear in at least one of the three source systems (CRM, ERP, Marketing) by filtering the cust",
+        "The count of 1052 distinct people was computed from the customer.golden_customer table, filtering for records where customer_type is 'person' and the individual"
+      ],
+      "median_seconds": 53.7
+    },
+    {
+      "id": "Q03",
+      "truth": 20,
+      "data_ceiling": 6,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 0,
+      "answers": [
+        "The query counts 5 distinct golden_customer records whose associated source records have a company name containing 'Acme'. These customers span the CRM and ERP ",
+        "The query returns 5 distinct customers that are linked to source records with a company name containing 'Acme' and that have at least one of the three system me",
+        "There are 8 distinct customers whose company name contains 'Acme' across the CRM and ERP systems. These customers sit under the Acme Group."
+      ],
+      "median_seconds": 75.7
+    },
+    {
+      "id": "Q04",
+      "truth": 5,
+      "data_ceiling": 2,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 1,
+      "right_vs_ceiling": 0,
+      "answers": [
+        "There are 8 Acme Group companies that appear in at least one system (the CRM source records). The count is derived from the customer.source_record table, filter",
+        "The term \"Acme Group\" was not found in the catalog's terms, attributes, or definitions. Consequently, it is not possible to identify which companies belong to t",
+        "The query counts distinct company names from the customer.source_record table whose standardized name (company_name_core) contains 'Acme', indicating they are p"
+      ],
+      "median_seconds": 59.7
+    },
+    {
+      "id": "Q05",
+      "truth": "Acme Holdings Bhd",
+      "data_ceiling": "Acme Logistics (Shah Alam) Sdn Bhd",
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "The ultimate parent company of Acme Logistics (Shah Alam) Sdn Bhd is Acme Logistics (Shah Alam) Sdn Bhd itself. This is determined from the customer.company_ult",
+        "The ultimate parent company of Acme Logistics (Shah Alam) Sdn Bhd is Acme Logistics (Shah Alam) Sdn Bhd itself. The query joins the source record with the compa",
+        "The ultimate parent company of Acme Logistics (Shah Alam) Sdn Bhd is the company itself. In the CRM data, the ultimate_parent_id for this record equals its own "
+      ],
+      "median_seconds": 63.4
+    },
+    {
+      "id": "Q06",
+      "truth": 60,
+      "data_ceiling": 186,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "The count of 186 represents the number of distinct corporate groups (identified by their ultimate_parent_id) that have at least one company associated with them",
+        "There are 186 corporate groups (ultimate parents) that have at least one company associated with them in the data. This count is derived from the distinct ultim",
+        "There are 186 corporate groups that have at least one company in the data. This count is derived from the customer.company_ultimate_parent table, where each row"
+      ],
+      "median_seconds": 43.2
+    },
+    {
+      "id": "Q07",
+      "truth": 36,
+      "data_ceiling": 8,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "There are 8 key accounts in the system where the hierarchical count of companies below the top company is 3 or more. This count is derived from the customer.key",
+        "There are 8 key accounts that have 3 or more companies ranked below the top company, as counted from the customer.key_account table where the companies_below co",
+        "Counting key accounts with at least three subordinate companies."
+      ],
+      "median_seconds": 42.6
+    },
+    {
+      "id": "Q08",
+      "truth": 113,
+      "data_ceiling": 113,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "The query counts 113 organizations that have both in_crm = TRUE and in_erp = TRUE in the golden_customer table, meaning they appear in both the CRM and the ERP ",
+        "The query counts the number of customer records that exist in both the CRM and ERP systems by filtering the `customer.golden_customer` table for rows where both",
+        "The count of companies that appear in both the CRM and the ERP systems. This was computed from the customer.golden_customer table, filtering on the in_crm and i"
+      ],
+      "median_seconds": 83.3
+    },
+    {
+      "id": "Q09",
+      "truth": 44,
+      "data_ceiling": 44,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 2,
+      "right_vs_ceiling": 2,
+      "answers": [
+        "Based on the retrieved catalog: The customer.golden_customer table contains a boolean column in_erp indicating whether a customer is registered in the Enterpris",
+        "The query returns 44 companies that are flagged as existing in the ERP system (in_erp = True) but not in the CRM system (in_crm = False), based on the customer.",
+        "The query returns 44, which is the number of customer records in the golden_customer table that are flagged as existing in the ERP system (in_erp = True) but no"
+      ],
+      "median_seconds": 104.8
+    },
+    {
+      "id": "Q10",
+      "truth": 298,
+      "data_ceiling": 289,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "There are 289 people who have records in both the CRM system and the marketing platform. This count is derived from the golden_customer table, which flags wheth",
+        "The count of distinct people (customer_type = 'person') who exist in both the CRM system and the marketing platform is 289. This is computed from the customer.g",
+        "The query counts 289 people who have both in_crm = TRUE and in_marketing = TRUE in the customer.golden_customer table, meaning they exist in both the CRM system"
+      ],
+      "median_seconds": 40.4
+    },
+    {
+      "id": "Q11",
+      "truth": 108,
+      "data_ceiling": 106,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "The query counts distinct customer IDs in the marketing platform's source_record table that have more than one registration entry. It filters source_system to '",
+        "The query counts the number of distinct customers in the golden_customer table whose marketing_record_count is greater than 1, indicating they have more than on",
+        "The query counts the number of distinct customers (people) who have more than one source record with source_system = 'marketing' in the marketing platform. It j"
+      ],
+      "median_seconds": 63.7
+    },
+    {
+      "id": "Q12",
+      "truth": 3,
+      "data_ceiling": 0,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 2,
+      "answers": [
+        "There is 1 person employed by a company whose name contains 'Acme' who opened the most recent marketing campaign. The count is derived from the person_employer ",
+        "The query returns a count of 0, meaning no person records at Acme Group companies have opened the last campaign. All Acme company records have the opened_last_c",
+        "The query counts distinct people (source_record rows) who have opened the last campaign (opened_last_campaign = true) and belong to a company whose golden_custo"
+      ],
+      "median_seconds": 51.9
+    },
+    {
+      "id": "Q13",
+      "truth": 346,
+      "data_ceiling": 348,
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "There are 348 distinct people (customer IDs) in the golden_customer table who have at least one record flagging that they do not want marketing email (any_email",
+        "The count of distinct customers who have opted out of any email communications (any_email_opt_out = True) in the golden_customer table is 348. This reflects peo",
+        "There are 348 distinct people (customers) in the golden_customer table who have a record indicating they do not want marketing email (any_email_opt_out = TRUE)."
+      ],
+      "median_seconds": 16.6
+    },
+    {
+      "id": "Q14",
+      "truth": 8,
+      "data_ceiling": 8,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 2,
+      "right_vs_ceiling": 2,
+      "answers": [
+        "The catalog contains no column, table, or definition that records a previous legal name or a name‑change flag for companies. The only name‑related fields are th",
+        "This query counts the number of organizations that have a different legal name in the golden customer record compared to the source record, and are registered i",
+        "There are 8 companies whose legal name has changed (the company_name in the source record differs from the legal business name in the golden customer record) an"
+      ],
+      "median_seconds": 86.5
+    },
+    {
+      "id": "Q15",
+      "truth": 39,
+      "data_ceiling": 39,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 3,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "The data contains 39 households of two or more people that are linked to home addresses. This count is derived from the household table (member_count >= 2) join",
+        "The data contains 39 households with two or more members. These households are stored in the customer.household table, where the member_count column records the",
+        "There are 39 households with 2 or more people, as counted from the member_count column in the customer.household table."
+      ],
+      "median_seconds": 21.6
+    },
+    {
+      "id": "Q16",
+      "truth": 13,
+      "data_ceiling": 13,
+      "ceiling_matches_truth": true,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 0,
+      "answers": [
+        "There are 19 company records based in WP Kuala Lumpur. This count comes from the CRM source_record table, filtered by the state column (which includes 'WP Kuala",
+        "The count of company records in the CRM source_record table where the state is 'WP Kuala Lumpur', representing companies based in the Wilayah Persekutuan Kuala ",
+        "Counting distinct company records based in WP Kuala Lumpur."
+      ],
+      "median_seconds": 82.5
+    },
+    {
+      "id": "Q17",
+      "truth": [
+        "Cahaya Jaya Group Bhd"
+      ],
+      "data_ceiling": "Sinar Indah Group Bhd",
+      "ceiling_matches_truth": false,
+      "runs": 3,
+      "right": 0,
+      "right_vs_ceiling": 3,
+      "answers": [
+        "The corporate group with the most companies is Sinar Indah Group Bhd, which has 6 companies in the data. The count is derived from the customer.company_ultimate",
+        "The corporate group headed by Sinar Indah Group Bhd (the top company) has the most companies in the data, with a total of 18 companies. This was found by counti",
+        "The corporate group named by its top company 'Sinar Indah Group Bhd' has the most companies in the data, with 6 companies total. This was determined by grouping"
+      ],
+      "median_seconds": 78.7
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+version: 0.3.0.dev0
+name: golden_record_mapping
+description: Maps the golden_record_ontology onto the golden_record semantic model
+ontology_ref:
+  name: golden_record_ontology
+  iri: ./ontology.yaml
+semantic_model_ref:
+  name: golden_record
+  iri: ./semantic_model.yaml
+concept_mappings:
+- concept: CheckName
+  object_mappings:
+  - referent_mappings:
+    - relationship: source_record
+      referent_mappings:
+      - relationship: record_id
+        expression: check_name.record_id
+    - relationship: check_name
+      expression: check_name.check_name
+- concept: GoldenCustomer
+  object_mappings:
+  - expression: golden_customer.customer_id
+  link_mappings:
+  - object_mapping:
+      expression: golden_customer.customer_id
+    children:
+    - object_mapping:
+        concept: Boolean
+        expression: golden_customer.in_crm
+      relationship: in_crm
+    - object_mapping:
+        concept: Boolean
+        expression: golden_customer.in_marketing
+      relationship: in_marketing
+    - object_mapping:
+        concept: Boolean
+        expression: golden_customer.opened_last_campaign
+      relationship: opened_last_campaign
+    - object_mapping:
+        concept: String
+        expression: golden_customer.customer_type
+      relationship: customer_type
+    - object_mapping:
+        concept: String
+        expression: golden_customer.customer_name
+      relationship: customer_name
+    - object_mapping:
+        concept: Integer
+        expression: golden_customer.record_count
+      relationship: record_count
+    - object_mapping:
+        concept: Boolean
+        expression: golden_customer.in_erp
+      relationship: in_erp
+    - object_mapping:
+        concept: Integer
+        expression: golden_customer.marketing_record_count
+      relationship: marketing_record_count
+    - object_mapping:
+        concept: Boolean
+        expression: golden_customer.email_opt_out
+      relationship: email_opt_out
+- concept: SourceRecord
+  object_mappings:
+  - expression: source_record.record_id
+  link_mappings:
+  - object_mapping:
+      expression: source_record.record_id
+    children:
+    - object_mapping:
+        concept: Boolean
+        expression: source_record.opened_last_campaign
+      relationship: opened_last_campaign
+    - object_mapping:
+        concept: String
+        expression: source_record.source_table
+      relationship: source_table
+    - object_mapping:
+        concept: String
+        expression: source_record.crm_parent_row_id
+      relationship: crm_parent_row_id
+    - object_mapping:
+        concept: String
+        expression: source_record.erp_account_group
+      relationship: erp_account_group
+    - object_mapping:
+        concept: String
+        expression: source_record.last_form
+      relationship: last_form
+    - object_mapping:
+        concept: String
+        expression: source_record.crm_account_row_id
+      relationship: crm_account_row_id
+    - object_mapping:
+        concept: String
+        expression: source_record.registration_no
+      relationship: registration_no
+    - object_mapping:
+        concept: String
+        expression: source_record.industry
+      relationship: industry
+    - object_mapping:
+        concept: String
+        expression: source_record.website_domain
+      relationship: website_domain
+    - object_mapping:
+        concept: String
+        expression: source_record.erp_sold_to_row_id
+      relationship: erp_sold_to_row_id
+    - object_mapping:
+        concept: Date
+        expression: source_record.created_at
+      relationship: created_at
+    - object_mapping:
+        concept: String
+        expression: source_record.company_suffix
+      relationship: company_suffix
+    - object_mapping:
+        concept: String
+        expression: source_record.postcode
+      relationship: postcode
+    - object_mapping:
+        concept: String
+        expression: source_record.address_kind
+      relationship: address_kind
+    - object_mapping:
+        concept: String
+        expression: source_record.address_id
+      relationship: address_id
+    - object_mapping:
+        concept: String
+        expression: source_record.state
+      relationship: state
+    - object_mapping:
+        concept: String
+        expression: source_record.party_type
+      relationship: party_type
+    - object_mapping:
+        concept: String
+        expression: source_record.city
+      relationship: city
+    - object_mapping:
+        concept: String
+        expression: source_record.job_title
+      relationship: job_title
+    - object_mapping:
+        concept: String
+        expression: source_record.company_name
+      relationship: company_name
+    - object_mapping:
+        concept: String
+        expression: source_record.source_system
+      relationship: source_system
+    - object_mapping:
+        concept: String
+        expression: source_record.source_row_id
+      relationship: source_row_id
+    - object_mapping:
+        concept: Date
+        expression: source_record.updated_at
+      relationship: updated_at
+    - object_mapping:
+        concept: String
+        expression: source_record.company_name_core
+      relationship: company_name_core
+    - object_mapping:
+        concept: Boolean
+        expression: source_record.email_consent
+      relationship: email_consent
+    - object_mapping:
+        concept: String
+        expression: source_record.employer_name_core
+      relationship: employer_name_core
+    - object_mapping:
+        concept: GoldenCustomer
+        expression: source_record.customer_id
+      relationship: golden_customer

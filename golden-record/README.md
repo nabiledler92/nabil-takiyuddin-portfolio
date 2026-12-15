@@ -17,7 +17,7 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 3 | Entity resolution with Splink 5 | Done |
 | 4 | Reference model: the answer key both ontology tracks are scored on | Done |
 | 5 | Track A: hand-built OWL ontology, OWL 2 RL + SHACL with pySHACL | Done |
-| 6 | Track B: NVIDIA Auto Ontology on Postgres | In progress: data, views and measures 3 to 5 done; the Auto Ontology compile and questions wait on an NVIDIA API key |
+| 6 | Track B: NVIDIA Auto Ontology on Postgres | Done (build effort not logged in hours; see phase 6) |
 | 7 to 10 | Comparison, golden record, HubSpot sync, write-up | Not started |
 
 ## Run it
@@ -315,9 +315,18 @@ views, the track B counterpart of `rules.ttl` and `shapes.ttl`.
    `golden_record` database.
 
 The showcase's patch (`ChatOpenAI` instead of `ChatNVIDIA`) no longer applies
-to upstream. NVIDIA fixed the same rejected `guided_json` field in #547, so the
-plan is to compile unpatched and check the compile log for failed model calls,
-the symptom the patch fixed.
+to upstream. NVIDIA fixed the same rejected `guided_json` field in #547, so
+track B runs unpatched upstream (commit `3f9537a0`). The compile log shows 0
+failed model calls, so the patch isn't needed.
+
+Two setup traps on Windows:
+- **Line endings.** Clone Auto Ontology with `core.autocrlf=false`. Otherwise
+  Git writes its shell scripts with CRLF line endings, and the containers fail
+  with `exec ... No such file or directory`.
+- **Docker networking.** Docker Desktop's container network dropped once
+  mid-run: every outbound connection from the containers timed out while the
+  host was fine. Restarting Docker Desktop fixed it, and
+  `python -m track_b.auto_ontology ask` resumes where it stopped.
 
 **What Auto Ontology reads** (`track_b/sql/`):
 
@@ -360,12 +369,87 @@ Track B's view drops the self-link and calls each one its own top company.
 Neither answer is right, because the planted error replaced the real parent
 link. Only the record-level rule break (caught by both tracks) shows it.
 
-**Still to do:** compile with Auto Ontology (needs an NVIDIA API key), export
-the Ossie YAML and score concept and relationship coverage (measures 1 and 2),
-then ask the 17 answer-key questions 3 times each in its chat (measure 6), and
-log build effort.
+**The compile.** `python -m track_b.auto_ontology compile` signs in to the
+local instance, turns on semantic compilation and waits. It took 92.5 seconds
+with `nvidia/nemotron-3.5-lightning-30b-a3b` (the default) and produced 11
+tables, 50 column descriptions and 7 joins. `export` saves the Ossie YAML,
+copied to [`track_b/export/`](track_b/export/).
+
+**Concepts and links (measures 1 and 2).** I reviewed the export by hand
+against the reference model. The verdicts, each with a reason, are in
+[`track_b/coverage_review.json`](track_b/coverage_review.json):
+
+| | Covered | Partial | Missing |
+|---|---|---|---|
+| 9 reference concepts | 3 (Party as GoldenCustomer, Household, SourceRecord) | 0 | 6 (Person, Organization, Address, the three record kinds) |
+| 7 reference links | 1 (derivedFrom) | 4 (worksFor, hasParent, hasAncestor, livesAt) | 2 (locatedAt, memberOf) |
+
+Auto Ontology names one term per table or view, so it finds the concepts that
+have their own table. Concepts that live in a column (`customer_type`,
+`source_system`) don't become terms. It added 7 terms the reference doesn't
+have. Four are links modelled as entities (CompanyParent, PersonEmployer...),
+two are derived facts (KeyAccount, RecordRuleBreak), and one is misnamed
+(CheckName, for the table of check results).
+
+The joins hold the most telling finding. Five of the 7 join a golden customer
+id (`company_id`, `person_id`) to `source_record.record_id` instead of
+`golden_customer.customer_id`. The data check passes because each Splink
+cluster id reuses one member record's id, so the values overlap. That's partly
+my id design, but it shows that "confirmed against the data" can confirm the
+wrong join.
+
+**Questions (measure 6).** `python -m track_b.auto_ontology ask` asks the 17
+answer-key questions 3 times each through the chat API and keeps every answer
+with its SQL. `python -m eval.answers` scores them by value. Each answer is
+scored twice: against the truth, and against the data ceiling, which is what
+my own SQL on the same views returns. The ceiling separates the agent's
+mistakes from what the data can't show: only 7 of the 17 ceilings equal the
+truth, because 45% of parent links are hidden and the group questions depend
+on them.
+
+| | Answers right | Questions right all 3 times |
+|---|---|---|
+| Against the truth | 13 of 51 (25%) | 2 of 17 |
+| Against the data ceiling | 38 of 51 (75%) | 10 of 17 |
+
+Median time: 54 seconds per answer. All 51 answers are in
+[`track_b/results/answers.jsonl`](track_b/results/answers.jsonl).
+
+What the answers show:
+- **The views help, when the question matches a view.** Ultimate parent, key
+  accounts, group size, households and the in-both-systems counts matched the
+  ceiling every time.
+- **Names beat structure.** For "Acme Group" the agent searched for names
+  containing "Acme" instead of using `company_ultimate_parent`, in 8 of the 9
+  runs of Q03, Q04 and Q12 (the ninth refused). One of those still landed on
+  the right number (Q04, 5).
+  One Q01 answer was also right by luck: it counted distinct company names,
+  which happened to equal the number of companies.
+- **The wrong joins cost answers.** In Q12 the agent joined
+  `person_employer.person_id` to `source_record.record_id`, the join Auto
+  Ontology had inferred.
+- **"Based in" was read as any record.** Q16 counted every record in
+  WP Kuala Lumpur (19 or 105) instead of distinct companies with a business
+  address there (13).
+- **It refuses rather than guesses**, in 2 runs: no legal-name-change column
+  (Q14), and no "Acme Group" term (Q04). In one more run (Q09) it described
+  the catalog and gave no number.
+
+**Build effort and running needs (measures 7 and 8).**
+- **Build effort.** Hours weren't logged: this track was built with Claude
+  Code, so wall-clock time says little. The hand-written part is
+  `track_b/sql/views.sql` (9 views) and `contact_checks.sql`, the counterpart
+  of track A's `rules.ttl` and `shapes.ttl`. Auto Ontology's own part was one
+  92.5-second compile.
+- **Running needs.** 7 Docker containers locally (Postgres with pgvector,
+  backend, ingestion, frontend, pgAdmin, 2 one-shot migrations), an NVIDIA API
+  key, and hosted models for compiling and answering. What leaves the machine:
+  sampled column values of the de-identified tables, every question, and the
+  embeddings. Cost wasn't measured.
 
 **Tests.** `tests/test_track_b.py` checks that loaded rows carry no person
 names or emails, and that addresses are opaque. With Postgres running, it also
 loads track B, checks no email reaches the database, and checks every planted
-rule break is caught. Without Postgres those tests skip.
+rule break is caught. Without Postgres those tests skip. It also tests the
+answer scorer (a returned value beats other numbers in the prose) and checks
+that the coverage review gives a verdict for every reference concept and link.

@@ -1,0 +1,32 @@
+{
+  "_about": "Hand review of Auto Ontology's compiled model (data/track_b/export_ossie/) against the phase 4 reference model, for scorecard measures 1 and 2. Verdicts: covered (a term or join with that meaning), partial (present but as a plain id or pointing at the wrong concept), missing. Compiled 2026-12-16 with nvidia/nemotron-3.5-lightning-30b-a3b, unpatched upstream 3f9537a0.",
+  "concepts": {
+    "Party": {"verdict": "covered", "term": "GoldenCustomer", "why": "One row per matched customer, person or company ('customer' is an accepted name)."},
+    "Person": {"verdict": "missing", "term": null, "why": "Only a customer_type value on GoldenCustomer; no Person term."},
+    "Organization": {"verdict": "missing", "term": null, "why": "Only a customer_type value on GoldenCustomer; no Organization or Company term."},
+    "Household": {"verdict": "covered", "term": "Household", "why": "'A grouping of members sharing a common residence.'"},
+    "Address": {"verdict": "missing", "term": null, "why": "address_id is a plain string attribute; no Address term."},
+    "SourceRecord": {"verdict": "covered", "term": "SourceRecord", "why": "Right grain (one row per source record), though described as 'from the CRM system' when it also holds ERP and marketing rows."},
+    "CrmRecord": {"verdict": "missing", "term": null, "why": "Only a source_system value."},
+    "ErpRecord": {"verdict": "missing", "term": null, "why": "Only a source_system value."},
+    "MarketingRecord": {"verdict": "missing", "term": null, "why": "Only a source_system value."}
+  },
+  "extra_terms": {
+    "CheckName": {"kind": "wrong", "why": "The contact_check table named after one of its columns; it is a check result, not a check name."},
+    "CompanyParent": {"kind": "link_as_term", "why": "A parent link modelled as an entity rather than a relationship."},
+    "CompanyUltimateParent": {"kind": "link_as_term", "why": "A derived link modelled as an entity; no description."},
+    "KeyAccount": {"kind": "derived_fact", "why": "Matches the reference's keyAccount inferred fact."},
+    "PersonEmployer": {"kind": "link_as_term", "why": "The works-for link modelled as an entity."},
+    "PersonHome": {"kind": "link_as_term", "why": "The lives-at link modelled as an entity; described as 'in the CRM system', which is wrong."},
+    "RecordRuleBreak": {"kind": "derived_fact", "why": "Matches the reference's rule checks."}
+  },
+  "links": {
+    "worksFor": {"verdict": "partial", "join": "person_employer -> source_record (person_id, company_id)", "why": "The link table exists, but both ids are joined to source_record.record_id; they hold golden customer ids, so the right target is golden_customer.customer_id."},
+    "hasParent": {"verdict": "partial", "join": "company_parent -> source_record (company_id)", "why": "parent_company_id is left as a plain string, and company_id is joined to the wrong table."},
+    "hasAncestor": {"verdict": "partial", "join": "company_ultimate_parent -> source_record (company_id)", "why": "Only the top of the chain, as a plain string; company_id joined to the wrong table."},
+    "livesAt": {"verdict": "partial", "join": null, "why": "PersonHome holds person_id and address_id, but neither is joined to anything."},
+    "locatedAt": {"verdict": "missing", "join": null, "why": "No company address link."},
+    "memberOf": {"verdict": "missing", "join": null, "why": "No join between PersonHome and Household on address_id."},
+    "derivedFrom": {"verdict": "covered", "join": "source_record -> golden_customer (customer_id)", "why": "The one join with the right meaning and target."}
+  }
+}

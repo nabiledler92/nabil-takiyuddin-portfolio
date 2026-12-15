@@ -10,7 +10,7 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage match evaluate reference reason score-a classify track-b score-b test clean
+.PHONY: all data stage match evaluate reference reason score-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage test clean
 
 all: data stage match evaluate reference reason score-a
 
@@ -41,6 +41,22 @@ track-b:
 
 score-b:
 	$(PY) -m eval.tracks b
+
+# Auto Ontology itself (its docker compose stack running, NVIDIA key in its .env).
+ao-compile:
+	$(PY) -m track_b.auto_ontology compile
+
+ao-export:
+	$(PY) -m track_b.auto_ontology export
+
+ao-ask:
+	$(PY) -m track_b.auto_ontology ask 3
+
+score-answers:
+	$(PY) -m eval.answers
+
+score-coverage:
+	$(PY) -m eval.coverage
 
 # Needs Java (HermiT). Classifies the ontology plus the Acme slice.
 classify:
