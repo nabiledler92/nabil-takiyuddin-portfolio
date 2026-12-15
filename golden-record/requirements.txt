@@ -1,0 +1,4 @@
+# Phase 1: synthetic data
+Faker==40.69.0
+# Tests
+pytest>=8

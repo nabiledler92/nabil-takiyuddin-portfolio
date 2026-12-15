@@ -1,0 +1,11 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated data: rebuilt by `python -m generator` (fixed seed, same every run)
+data/
+
+# Secrets (HubSpot token in phase 9)
+.env
