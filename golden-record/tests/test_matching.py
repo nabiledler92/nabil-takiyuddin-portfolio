@@ -12,6 +12,8 @@ import pytest
 from eval.matching import evaluate
 from generator import config as cfg
 from matching.__main__ import main as run_matching
+from matching.constrained import constrained_clusters
+from matching.features import PERSON_CANNOT_LINK
 
 
 @pytest.fixture(scope="module")
@@ -74,12 +76,46 @@ def test_organization_matching_quality(report):
 
 def test_person_matching_quality(report):
     person = report["person"]
-    assert person["pairwise"]["precision"] >= 0.90
-    assert person["pairwise"]["recall"] >= 0.94
-    assert person["share_fully_resolved"] >= 0.93
+    assert person["pairwise"]["precision"] >= 0.97
+    assert person["pairwise"]["recall"] >= 0.95
+    assert person["share_fully_resolved"] >= 0.96
 
 
 def test_models_and_charts_are_saved(con):
     out = Path(cfg.DATA_DIR / "matching")
     for name in ("org_model.json", "person_model.json", "org_match_weights.html", "person_match_weights.html"):
         assert (out / name).stat().st_size > 0, name
+
+
+def test_no_cluster_holds_a_cannot_link_pair(con):
+    assert rows(con, """
+        select count(*) from match_person_cannot_links x
+        join match_clusters a on a.party_id = x.unique_id_l
+        join match_clusters b on b.party_id = x.unique_id_r
+        where a.cluster_id = b.cluster_id""")[0][0] == 0
+
+
+@pytest.mark.parametrize("left, right, expected", [
+    ("hafiz", "hafizk", True),          # another initial: a colleague
+    ("izzah", "izzah2", True),          # clash suffix: a colleague
+    ("nurhalizaz", "nurhalizas", True), # only the last letter differs
+    ("rizalr", "rizal.rahman", True),   # different style altogether
+    ("hafiz.ahmad", "hafiz.ahmda", False),   # swapped letters: a typo
+    ("hafiz.ahmad", "hafiz.ahmd", False),    # dropped letter: a typo
+    ("hafiz.ahmad", "hafiz.ahhmad", False),  # doubled letter: a typo
+    ("hafiz.ahmad", "hafiz.ahmad", False),   # same address
+])
+def test_work_email_cannot_link_rule(left, right, expected):
+    sql = (f"select {PERSON_CANNOT_LINK} from (select '{left}@acme.com.my' as work_email_l, "
+           f"'{right}@acme.com.my' as work_email_r)")
+    assert duckdb.sql(sql).fetchall()[0][0] is expected
+
+
+def test_constrained_clustering_stops_chaining():
+    # c has no work email and matches both a and b; a and b are colleagues.
+    nodes = ["a", "b", "c"]
+    edges = [("a", "c", 0.99), ("b", "c", 0.95)]
+    plain = constrained_clusters(nodes, edges, set(), 0.9)
+    assert len(set(plain.values())) == 1  # connected components chains all three
+    kept_apart = constrained_clusters(nodes, edges, {frozenset(("a", "b"))}, 0.9)
+    assert kept_apart["a"] == kept_apart["c"] != kept_apart["b"]  # strongest edge wins

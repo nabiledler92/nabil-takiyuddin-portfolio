@@ -339,9 +339,13 @@ class _Builder:
             for f in ("ethnicity", "gender", "given_name", "family_name", "full_name", "english_name"):
                 setattr(b, f, getattr(a, f))
             b.company_id = a.company_id
+            # New name, so new emails that fit it (the old personal email would
+            # still carry B's previous name).
             self._emails.discard(b.work_email)
+            self._emails.discard(b.personal_email)
             name = {f: getattr(b, f) for f in ("given_name", "family_name", "english_name")}
             b.work_email = self.work_email(name, self.truth.company(a.company_id))
+            b.personal_email = self.personal_email(name)
             self.truth.hard_cases.append({
                 "case_type": "same_name_same_company", "true_ids": f"{a.person_id};{b.person_id}",
                 "note": f"two people called '{a.full_name}' at {a.company_id}",

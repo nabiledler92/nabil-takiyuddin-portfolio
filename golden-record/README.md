@@ -59,8 +59,8 @@ same files.
 **Planted rule breaks:** 12 invalid emails, 4 companies that are their own parent,
 10 contacts with no company, 12 badly formatted phones.
 
-**How messy, measured:** 1,929 source rows for 1,317 real entities, so 31.7% of rows
-duplicate another row and there are 1.47 rows per real customer. The target is 25 to 35%.
+**How messy, measured:** 1,942 source rows for 1,299 real entities, so 33.1% of rows
+duplicate another row and there are 1.50 rows per real customer. The target is 25 to 35%.
 The generator fails if a change pushes the rate outside that band.
 
 Faker's `en_MS` locale supplies street names. Its person names, phone numbers and
@@ -72,7 +72,7 @@ numbers and company names come from small lists in `generator/reference.py`.
 `dbt build` reads the four raw CSVs as sources (all text, so ids keep their
 leading zeros) and writes `data/golden.duckdb`. One staging model per system
 renames its columns to a shared shape; `stg_party` stacks them into one table
-of 1,929 rows (413 organizations, 1,516 people), one per source row.
+of 1,942 rows (425 organizations, 1,517 people), one per source row.
 
 The cleaning rules live once, as macros in `dbt/macros/cleaning.sql`:
 
@@ -103,34 +103,49 @@ checks correctness against the truth set:
 
 `python -m matching` trains two probabilistic models on `stg_party`, one for
 companies and one for people, scores candidate pairs, and clusters them. It
-writes `match_org_pairs`, `match_person_pairs` and `match_clusters` (party ->
-cluster) back to `data/golden.duckdb`, and saves each trained model (JSON) and
+writes `match_org_pairs`, `match_person_pairs`, `match_person_cannot_links` and
+`match_clusters` (party -> cluster) back to `data/golden.duckdb`, and saves each trained model (JSON) and
 its match-weights chart (HTML) in `data/matching/`. Splink works in its own
 in-memory database, so none of its scratch tables land in `golden.duckdb`.
 
 | Model | Compares |
 |---|---|
 | Companies | core name (exact / Jaro-Winkler), registration number, phone, address, web domain, legal suffix |
-| People | given-name words, family name (with term-frequency adjustment), work email, personal email, mobile, employer, work domain, home address |
+| People | given-name words, family name (with term-frequency adjustment), work email (exact), personal email, mobile, employer, work domain, home address |
 
-An ERP bill-to row is always joined to its sold-to row (a sure link added
-before clustering). Pairs at or above a match probability of 0.9 are joined;
-the threshold was set before looking at scores.
+Two rules sit beside the models:
+
+- **Sure link (companies):** an ERP bill-to row is always joined to its sold-to row.
+- **Cannot-link (people):** two work emails at the same company domain that differ
+  by more than a typo are two people (`hafiz@` vs `hafizk@` or `hafiz2@`), whatever
+  the model scores. A typo is one swapped, dropped, doubled or changed letter, but
+  not a change in digits, in only the last letter, or one extra letter at the end.
+
+Companies are clustered with Splink's connected components. People are clustered
+by `matching/constrained.py`: pairs are added strongest first, and two groups are
+never joined if any record in one cannot-link with any record in the other.
+Pairs at or above a match probability of 0.9 are joined; the threshold was set
+before looking at scores.
 
 **Results** (`python -m eval.matching`, which is the only code that reads the
 truth set; recall counts every true pair, including pairs blocking never scored)
 
 | | Source rows | Real entities | Clusters | Precision | Recall | Fully resolved |
 |---|---|---|---|---|---|---|
-| Companies | 413 | 256 | 259 | 100.0% | 98.4% | 98.8% |
-| People | 1,516 | 1,061 | 1,064 | 91.7% | 95.8% | 94.7% |
+| Companies | 425 | 258 | 258 | 100.0% | 100.0% | 100.0% |
+| People | 1,517 | 1,041 | 1,052 | 99.5% | 97.3% | 98.2% |
 
 "Fully resolved" means all of an entity's rows sit in one cluster that holds
 nothing else. Precision and recall are over pairs of rows in the same cluster.
 
-Hard cases: 5 of 8 renamed companies are joined across their old and new
+Hard cases: all 8 renamed companies are joined across their old and new
 names; 9 of 10 people who moved have all their rows joined; 3 of the 8 pairs
-of different people with the same name at the same company are wrongly merged.
+of different people with the same name at the same company are still merged.
+Those 3 are ambiguous by design: one record of the pair has only a personal
+email, so nothing but a differing mobile (or nothing at all) tells them apart.
+
+Companies score perfectly on this sample partly because the generator never
+changes a company's phone or address between systems; real data would be harder.
 
 **What changed the scores while building it** (each is a short story for the write-up)
 
@@ -150,6 +165,20 @@ of different people with the same name at the same company are wrongly merged.
    "disagree" m probabilities to 0, so one mismatch ruled a match out. Every m
    probability now has a 1% floor. The scores didn't change, but the model is
    safer on real data with typing errors.
+5. *A fuzzy score on a whole email address measures the domain.* Jaro-Winkler on
+   `hafiz@yewfatt.com.my` vs `hafizk@yewfatt.com.my` is above 0.95 because the
+   shared domain dominates, so colleagues looked like one person. Work emails are
+   now compared exactly, and the cannot-link rule above says what differing ones mean.
+6. *Clustering chains; constrain it.* A record with no work email can match two
+   colleagues and pull them into one cluster through itself. Constrained clustering
+   refuses joins that would put a cannot-link pair together.
+
+Effect of 5 and 6, on the same data (the committed phase 3 model vs now):
+
+| People | Precision | Recall | Fully resolved | Namesake pairs merged |
+|---|---|---|---|---|
+| Before | 94.8% | 97.5% | 95.9% | 5 of 8 |
+| After | 99.5% | 97.3% | 98.2% | 3 of 8 |
 
 Remaining misses are mostly records with almost no shared evidence: a name only,
 or a Chinese person who goes by an English name in one system and a Chinese
@@ -158,6 +187,9 @@ given name in another, with no email or phone in common.
 **Tests.** `tests/test_matching.py` runs matching on a temp database and checks
 that every party lands in exactly one cluster, clusters never mix people and
 companies, bill-to rows sit with their sold-to, the Acme CRM and ERP rows are
-one customer, the matching code never reads the truth set, and precision,
-recall and share resolved stay above floors a little under today's scores.
+one customer, the matching code never reads the truth set, no cluster holds a
+cannot-link pair, and precision, recall and share resolved stay above floors a
+little under today's scores. Unit tests pin the cannot-link rule on example
+addresses and show constrained clustering stopping a chain that plain connected
+components would make.
 Repeat runs give byte-identical clusters and metrics.

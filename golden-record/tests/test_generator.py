@@ -155,3 +155,17 @@ def test_renamed_companies_appear_under_both_names(data):
         assert crm and erp
         assert all(n.upper().startswith(company.name.removesuffix(" Sdn Bhd").upper()) for n in crm)
         assert all(n.startswith(stem) for n in erp)
+
+
+def test_same_name_pairs_have_emails_that_fit_the_name(data):
+    """B takes A's name, so B's personal email must come from that name too."""
+    truth, _ = data
+    people = {p.person_id: p for p in truth.people}
+    for h in (h for h in truth.hard_cases if h["case_type"] == "same_name_same_company"):
+        for pid in h["true_ids"].split(";"):
+            p = people[pid]
+            family = p.family_name.split()[-1].lower()
+            go_by = (p.english_name or p.given_name).split()[-1].lower()
+            local = p.personal_email.split("@")[0]
+            assert family in local or any(w.lower() in local for w in (p.english_name + " " + p.given_name).split()), \
+                (p.full_name, p.personal_email, go_by)

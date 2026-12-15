@@ -60,7 +60,9 @@ PERSON_SETTINGS = SettingsCreator(
     comparisons=[
         cl.ArrayIntersectAtSizes("given_tokens", [2, 1]),
         cl.JaroWinklerAtThresholds("family_name_key", [0.92]).configure(term_frequency_adjustments=True),
-        cl.JaroWinklerAtThresholds("work_email", [0.95]),
+        # Exact only: a fuzzy score on a whole address is dominated by the shared
+        # company domain, so hafiz@ and hafizk@ (two colleagues) looked "nearly equal".
+        cl.ExactMatch("work_email"),
         cl.ExactMatch("personal_email"),
         cl.ExactMatch("mobile_e164"),
         cl.JaroWinklerAtThresholds("employer_core", [0.95, 0.85]),

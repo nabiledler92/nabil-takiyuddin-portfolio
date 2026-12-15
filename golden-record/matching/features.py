@@ -81,3 +81,25 @@ join org_features as s
  and s.source_row_id = b.erp_sold_to_row_id
 where b.erp_account_group = 'bill_to'
 """
+
+# Pairs we know are two different people, whatever the model scores: two work
+# emails at the same company domain that differ by more than a typo. A person
+# has one work address per company, so a clash suffix (hafiz2@) or another
+# initial (hafizk@, nurhalizas@ vs nurhalizaz@) means a colleague.
+# "A typo" = one swapped, dropped, doubled or changed letter, but not a change
+# in digits, not only the last letter, and not one extra letter at the end.
+_L = "split_part(work_email_l, '@', 1)"
+_R = "split_part(work_email_r, '@', 1)"
+_TYPO_APART = f"""(
+    damerau_levenshtein({_L}, {_R}) = 1
+    and regexp_replace({_L}, '[^0-9]', '', 'g') = regexp_replace({_R}, '[^0-9]', '', 'g')
+    and substr({_L}, 1, length({_L}) - 1) <> substr({_R}, 1, length({_R}) - 1)
+    and substr({_L}, 1, length({_L}) - 1) <> {_R}
+    and substr({_R}, 1, length({_R}) - 1) <> {_L}
+)"""
+PERSON_CANNOT_LINK = f"""(
+    work_email_l is not null and work_email_r is not null
+    and work_email_l <> work_email_r
+    and split_part(work_email_l, '@', 2) = split_part(work_email_r, '@', 2)
+    and not {_TYPO_APART}
+)"""
