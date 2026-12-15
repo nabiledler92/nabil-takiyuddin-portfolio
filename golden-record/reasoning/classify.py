@@ -17,6 +17,7 @@ from pathlib import Path
 import rdflib
 
 ONTOLOGY = Path(__file__).resolve().parent.parent / "ontology" / "customer.ttl"
+NAMESPACE = "http://example.org/golden-record/customer#"
 
 
 def main(argv: list[str]) -> int:
@@ -32,9 +33,15 @@ def main(argv: list[str]) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "customer.owl"
         graph.serialize(path, format="xml")
-        onto = owlready2.get_ontology(path.as_uri()).load()
-        with onto:
-            owlready2.sync_reasoner_hermit(infer_property_values=False, debug=0)
+        # Load from an open file: Owlready2 can't open file:///C:/... URIs on Windows.
+        with path.open("rb") as fileobj:
+            onto = owlready2.get_ontology(NAMESPACE).load(fileobj=fileobj)
+        try:
+            with onto:
+                owlready2.sync_reasoner_hermit(infer_property_values=False, debug=0)
+        except owlready2.OwlReadyInconsistentOntologyError:
+            print("Consistent: False (HermiT found the ontology and data inconsistent)")
+            return 1
 
         inconsistent = list(owlready2.default_world.inconsistent_classes())
         print(f"Consistent: {not inconsistent}")

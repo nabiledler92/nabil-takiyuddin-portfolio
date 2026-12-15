@@ -44,11 +44,17 @@ def test_ontology_is_consistent_under_owl_rl():
     assert (None, RDF.type, URIRef("http://www.w3.org/2002/07/owl#Nothing")) not in g
 
 
-def test_hermit_check_explains_missing_java():
-    if shutil.which("java"):
-        pytest.skip("Java present: run `python -m reasoning.classify` for the real HermiT check")
+def test_hermit_check_explains_missing_java(monkeypatch):
+    monkeypatch.setattr(shutil, "which", lambda _: None)
     from reasoning.classify import main
     assert main([]) == 2
+
+
+@pytest.mark.skipif(shutil.which("java") is None, reason="HermiT needs Java on the PATH")
+def test_hermit_finds_the_ontology_consistent(capsys):
+    from reasoning.classify import main
+    assert main([]) == 0
+    assert "Consistent: True" in capsys.readouterr().out
 
 
 # --- rules -----------------------------------------------------------------------------

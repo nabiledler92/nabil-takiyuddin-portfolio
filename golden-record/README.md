@@ -16,7 +16,7 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 2 | Staging and standardising in dbt (`stg_party`) | Done |
 | 3 | Entity resolution with Splink 5 | Done |
 | 4 | Reference model: the answer key both ontology tracks are scored on | Done |
-| 5 | Track A: hand-built OWL ontology, OWL 2 RL + SHACL with pySHACL | Done, except the HermiT check (needs Java) |
+| 5 | Track A: hand-built OWL ontology, OWL 2 RL + SHACL with pySHACL | Done |
 | 6 to 10 | Track B (NVIDIA Auto Ontology), comparison, golden record, HubSpot sync, write-up | Not started |
 
 ## Run it
@@ -265,11 +265,16 @@ records split across two clusters, so the cluster holding only their old
 registration still lives at the old address. The golden record is only as good
 as the step before it.
 
-**HermiT.** The plan's "done when" includes classifying `customer.ttl` in
-HermiT. HermiT needs Java, and this machine has none, so
-`python -m reasoning.classify` (or `make classify`, which adds the Acme slice)
-is written but not yet run; it exits with a clear message until Java is on the
-PATH. The ontology is consistent under OWL 2 RL, which the tests check.
+**HermiT.** `python -m reasoning.classify` classifies `customer.ttl` with
+HermiT, the full OWL DL reasoner that Protégé ships; `make classify` adds the
+Acme slice. It needs Java 17 or newer on the PATH (built with Temurin 21) and
+exits with a clear message without it. HermiT finds the ontology consistent
+and keeps the intended hierarchy (KeyAccount under TopCompany under
+Organization, and so on). On the Acme slice it is also consistent and places 1
+Subsidiary, 14 Employees and 2 HouseholdMembers. That matches the slice: one
+company carries a parent link in the CRM, 14 people work for an Acme company,
+and 2 share a home. HouseholdMember is the class OWL 2 RL can't fill after the
+SHACL rules run, so HermiT is where it gets checked.
 
 **Tests.** `tests/test_reasoning.py` runs the rules and shapes on tiny
 hand-made graphs (ultimate parent through a chain, key account needing three
