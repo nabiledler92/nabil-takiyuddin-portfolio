@@ -1,5 +1,5 @@
 # Each step is one target, so any step can be rerun alone.
-# Later phases fill in match | reason | golden | sync | report.
+# Later phases fill in reason | golden | sync | report.
 # Run from the golden-record/ folder.
 
 ifeq ($(OS),Windows_NT)
@@ -10,15 +10,21 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage test clean
+.PHONY: all data stage match evaluate test clean
 
-all: data stage
+all: data stage match evaluate
 
 data:
 	$(PY) -m generator
 
 stage:
 	$(DBT) build
+
+match:
+	$(PY) -m matching
+
+evaluate:
+	$(PY) -m eval.matching
 
 test:
 	$(PY) -m pytest -q

@@ -14,7 +14,8 @@ separate leads. Nobody can say how much Acme Group spends with us.
 |---|---|---|
 | 1 | Synthetic data generator | Done |
 | 2 | Staging and standardising in dbt (`stg_party`) | Done |
-| 3 to 10 | Matching, two ontology tracks, golden record, HubSpot sync, write-up | Not started |
+| 3 | Entity resolution with Splink 5 | Done |
+| 4 to 10 | Reference model, two ontology tracks, golden record, HubSpot sync, write-up | Not started |
 
 ## Run it
 
@@ -26,6 +27,8 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # .venv/bin/python on macOS/Linux
 .venv/Scripts/python -m generator                         # or: make data
 .venv/Scripts/dbt build --project-dir dbt --profiles-dir dbt   # or: make stage
+.venv/Scripts/python -m matching                          # or: make match
+.venv/Scripts/python -m eval.matching                     # or: make evaluate
 .venv/Scripts/python -m pytest -q                         # or: make test
 ```
 
@@ -95,3 +98,66 @@ checks correctness against the truth set:
 - every cleaned mobile, company phone and registration number equals the real one;
 - every CRM and ERP company name standardises to the real legal name, or its former name;
 - every CRM spelling of a Malay given name gets the same key as the real name.
+
+## Phase 3: entity resolution (Splink 5)
+
+`python -m matching` trains two probabilistic models on `stg_party`, one for
+companies and one for people, scores candidate pairs, and clusters them. It
+writes `match_org_pairs`, `match_person_pairs` and `match_clusters` (party ->
+cluster) back to `data/golden.duckdb`, and saves each trained model (JSON) and
+its match-weights chart (HTML) in `data/matching/`. Splink works in its own
+in-memory database, so none of its scratch tables land in `golden.duckdb`.
+
+| Model | Compares |
+|---|---|
+| Companies | core name (exact / Jaro-Winkler), registration number, phone, address, web domain, legal suffix |
+| People | given-name words, family name (with term-frequency adjustment), work email, personal email, mobile, employer, work domain, home address |
+
+An ERP bill-to row is always joined to its sold-to row (a sure link added
+before clustering). Pairs at or above a match probability of 0.9 are joined;
+the threshold was set before looking at scores.
+
+**Results** (`python -m eval.matching`, which is the only code that reads the
+truth set; recall counts every true pair, including pairs blocking never scored)
+
+| | Source rows | Real entities | Clusters | Precision | Recall | Fully resolved |
+|---|---|---|---|---|---|---|
+| Companies | 413 | 256 | 259 | 100.0% | 98.4% | 98.8% |
+| People | 1,516 | 1,061 | 1,064 | 91.7% | 95.8% | 94.7% |
+
+"Fully resolved" means all of an entity's rows sit in one cluster that holds
+nothing else. Precision and recall are over pairs of rows in the same cluster.
+
+Hard cases: 5 of 8 renamed companies are joined across their old and new
+names; 9 of 10 people who moved have all their rows joined; 3 of the 8 pairs
+of different people with the same name at the same company are wrongly merged.
+
+**What changed the scores while building it** (each is a short story for the write-up)
+
+1. *Billing addresses are not identity.* ERP bill-to rows carry the group finance
+   office's address, which made parents and subsidiaries look identical. Bill-to
+   rows no longer compare on address.
+2. *Don't count a name twice, and split work from personal email.* Name words
+   included the family name, already compared on its own. One email field made a
+   work-vs-personal mismatch look like disagreement, so the model learned to
+   ignore email mismatches. Two different work emails at one company now count
+   as strong evidence of two people. People precision went from 48% to 92%.
+3. *EM learns whatever its training pairs hold.* Training companies on pairs
+   sharing a name's first word filled EM with sister companies, so it learned
+   "same group", not "same company" (company precision 68%). Training on pairs
+   with the same phone or the same exact name fixed it (100%).
+4. *No single field gets a veto.* On clean synthetic data EM set some
+   "disagree" m probabilities to 0, so one mismatch ruled a match out. Every m
+   probability now has a 1% floor. The scores didn't change, but the model is
+   safer on real data with typing errors.
+
+Remaining misses are mostly records with almost no shared evidence: a name only,
+or a Chinese person who goes by an English name in one system and a Chinese
+given name in another, with no email or phone in common.
+
+**Tests.** `tests/test_matching.py` runs matching on a temp database and checks
+that every party lands in exactly one cluster, clusters never mix people and
+companies, bill-to rows sit with their sold-to, the Acme CRM and ERP rows are
+one customer, the matching code never reads the truth set, and precision,
+recall and share resolved stay above floors a little under today's scores.
+Repeat runs give byte-identical clusters and metrics.

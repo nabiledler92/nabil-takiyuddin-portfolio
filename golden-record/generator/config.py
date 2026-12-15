@@ -4,6 +4,7 @@ Change a number here, rerun `python -m generator`, and the output changes the
 same way every time: everything random flows from SEED.
 """
 
+import os
 from datetime import date
 from pathlib import Path
 
@@ -16,6 +17,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 TRUTH_DIR = DATA_DIR / "truth"
 RAW_DIR = DATA_DIR / "raw"
+# The DuckDB file dbt builds and later steps read; GOLDEN_DB overrides it (tests use a temp copy).
+GOLDEN_DB = Path(os.environ.get("GOLDEN_DB", DATA_DIR / "golden.duckdb"))
 
 # --- Truth set -------------------------------------------------------------
 N_GROUPS = 60

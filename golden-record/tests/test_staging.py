@@ -6,14 +6,11 @@ bad value must be caught, and nothing clean may be flagged.
 """
 
 import csv
-import os
 
 import duckdb
 import pytest
 
 from generator import config as cfg
-
-ROOT = cfg.ROOT
 
 
 def read_truth(name: str) -> list[dict]:
@@ -22,29 +19,8 @@ def read_truth(name: str) -> list[dict]:
 
 
 @pytest.fixture(scope="module")
-def db(tmp_path_factory):
-    """Generate the data if needed, then dbt build into a throwaway database."""
-    if not (cfg.RAW_DIR / "mkt_contacts.csv").exists():
-        from generator.__main__ import main
-        assert main() == 0
-    from dbt.cli.main import dbtRunner
-
-    db_path = tmp_path_factory.mktemp("dbt") / "test.duckdb"
-    old_cwd, old_env = os.getcwd(), os.environ.get("GOLDEN_DB")
-    os.chdir(ROOT)
-    os.environ["GOLDEN_DB"] = str(db_path)
-    try:
-        result = dbtRunner().invoke(["build", "--project-dir", "dbt", "--profiles-dir", "dbt", "--quiet"])
-    finally:
-        os.chdir(old_cwd)
-        if old_env is None:
-            os.environ.pop("GOLDEN_DB", None)
-        else:
-            os.environ["GOLDEN_DB"] = old_env
-    assert result.success, result.exception
-    # dbt-duckdb keeps its connection open in this process, so connect with the
-    # same (default) settings rather than read_only.
-    con = duckdb.connect(str(db_path))
+def db(golden_db_path):
+    con = duckdb.connect(str(golden_db_path))
     for name in ("truth_links", "people", "companies", "addresses", "planted_issues"):
         path = (cfg.TRUTH_DIR / f"{name}.csv").as_posix()
         con.execute(f"create temp view truth_{name} as "
