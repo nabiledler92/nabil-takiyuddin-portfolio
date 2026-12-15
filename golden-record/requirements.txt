@@ -1,4 +1,8 @@
 # Phase 1: synthetic data
 Faker==40.69.0
+# Phase 2: storage and staging
+duckdb==2.0.1
+dbt-duckdb==1.12.0
+dbt-core==1.12.8
 # Tests
 pytest>=8

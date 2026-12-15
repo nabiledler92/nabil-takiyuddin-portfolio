@@ -1,0 +1,101 @@
+version: 2
+
+models:
+  - name: stg_crm_accounts
+    columns:
+      - name: source_row_id
+        data_tests: [unique, not_null]
+  - name: stg_crm_contacts
+    columns:
+      - name: source_row_id
+        data_tests: [unique, not_null]
+  - name: stg_erp_customers
+    columns:
+      - name: source_row_id
+        data_tests: [unique, not_null]
+  - name: stg_mkt_contacts
+    columns:
+      - name: source_row_id
+        data_tests: [unique, not_null]
+
+  - name: stg_party
+    description: >
+      Every source row from the CRM, ERP and marketing exports, people and
+      organizations, cleaned and in one shape. Raw values are kept next to the
+      cleaned ones so later steps can show where a value came from.
+    columns:
+      - name: party_id
+        description: source_table + ':' + source_row_id
+        data_tests: [unique, not_null]
+      - name: source_system
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [crm, erp, marketing]
+      - name: party_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [organization, person]
+      - name: org_name_core
+        description: Company name, upper case, without the legal suffix or '(M)'.
+      - name: org_suffix
+        description: Standard legal suffix.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["SDN BHD", "BHD"]
+      - name: given_name_key
+        description: Given name for matching, with Mohd/Muhd/Mohamad -> MUHAMMAD, Nor/Noor/Nurul -> NUR, St -> SITI, Abd -> ABDUL.
+      - name: family_name_key
+        description: Family name or father's name for matching, without bin/binti/a/l/a/p.
+      - name: reg_no
+        description: SSM registration number, new 12-digit or old 1234567-K format.
+        data_tests:
+          - matches_regex:
+              arguments:
+                pattern: '^(\d{12}|\d{5,7}-[A-Z])$'
+      - name: reg_no_format
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [new, old]
+      - name: email
+        description: Lower-cased email; null when the raw value is not a valid address.
+        data_tests:
+          - matches_regex:
+              arguments:
+                pattern: '^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$'
+      - name: phone_e164
+        description: Landline or mobile in E.164; null when the raw value isn't a Malaysian number.
+        data_tests:
+          - matches_regex:
+              arguments:
+                pattern: '^\+60(3\d{8}|1[02-9]\d{7}|11\d{8})$'
+      - name: mobile_e164
+        data_tests:
+          - matches_regex:
+              arguments:
+                pattern: '^\+60(1[02-9]\d{7}|11\d{8})$'
+      - name: postcode
+        data_tests:
+          - matches_regex:
+              arguments:
+                pattern: '^\d{5}$'
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Selangor", "WP Kuala Lumpur"]
+      - name: address_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [business, billing, home]
+      - name: website_domain
+        data_tests:
+          - matches_regex:
+              arguments:
+                pattern: '^[a-z0-9-]+(\.[a-z0-9-]+)+$'

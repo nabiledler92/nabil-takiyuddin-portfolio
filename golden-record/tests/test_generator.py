@@ -141,3 +141,17 @@ def test_erp_names_split_at_word_breaks(data):
     for r in exports.erp_customers:
         assert len(r["NAME1"]) <= 35
         assert not r["NAME2"] or not r["NAME2"].startswith(".")
+
+
+def test_renamed_companies_appear_under_both_names(data):
+    """Sales updated the CRM; finance's ERP still has the old legal name."""
+    truth, exports = data
+    by_row = {(l["source_table"], l["source_row_id"]): l["true_id"] for l in exports.truth_links}
+    for company in (c for c in truth.companies if c.former_name):
+        crm = [r["Name"] for r in exports.crm_accounts if by_row[("crm_accounts", r["Id"])] == company.company_id]
+        erp = [r["NAME1"] + " " + r["NAME2"] for r in exports.erp_customers
+               if by_row[("erp_customers", r["KUNNR"])] == company.company_id]
+        stem = company.former_name.removesuffix(" Sdn Bhd").upper()
+        assert crm and erp
+        assert all(n.upper().startswith(company.name.removesuffix(" Sdn Bhd").upper()) for n in crm)
+        assert all(n.startswith(stem) for n in erp)

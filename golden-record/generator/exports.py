@@ -80,12 +80,17 @@ class _Exporter:
     def covered(self, rate: float) -> bool:
         return self.rng.random() < rate
 
+    def renamed_ids(self) -> set[str]:
+        """Renamed companies sit in both systems: CRM has the new name, ERP the old one."""
+        return {c.company_id for c in self.t.companies if c.former_name}
+
     def acme(self, name: str) -> Company:
         return next(c for c in self.t.companies if c.name == name)
 
     # --- CRM -------------------------------------------------------------------------
     def crm(self) -> None:
         must = {self.acme("Acme Sdn Bhd").company_id, self.acme("Acme Holdings Bhd").company_id}
+        must |= self.renamed_ids()
         for company in self.t.companies:  # parents come before children
             if company.company_id not in must and not self.covered(cfg.CRM_COMPANY_COVERAGE):
                 continue
@@ -109,9 +114,7 @@ class _Exporter:
     def crm_account(self, company: Company, duplicate: bool) -> str:
         rng = self.rng
         addr = self.t.address(company.address_id)
-        name = company.name
-        if company.former_name and rng.random() < 0.4:
-            name = company.former_name
+        name = company.name  # sales updated the CRM when a company was renamed
         if duplicate or rng.random() < 0.3:
             name = cx.company_variant(name, rng)
         parent_id = ""
@@ -190,10 +193,10 @@ class _Exporter:
 
     # --- ERP -------------------------------------------------------------------------
     def erp(self) -> None:
-        must = self.acme("Acme Sdn Bhd").company_id
+        must = {self.acme("Acme Sdn Bhd").company_id} | self.renamed_ids()
         kunnr = 100_000
         for company in self.t.companies:
-            if company.company_id != must and not self.covered(cfg.ERP_COMPANY_COVERAGE):
+            if company.company_id not in must and not self.covered(cfg.ERP_COMPANY_COVERAGE):
                 continue
             kunnr += 1
             sold_to = f"{kunnr:010d}"
@@ -207,7 +210,7 @@ class _Exporter:
 
     def erp_row(self, company: Company, kunnr: str, account_group: str, sold_to: str, addr) -> None:
         rng = self.rng
-        name = company.former_name if company.former_name and rng.random() < 0.7 else company.name
+        name = company.former_name or company.name  # finance never updated the legal name
         name = cx.erp_company_name(name)
         # SAP NAME1 holds 35 characters; the rest spills into NAME2 at a word break.
         cut = name.rfind(" ", 0, 36) if len(name) > 35 else len(name)

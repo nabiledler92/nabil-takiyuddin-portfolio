@@ -1,20 +1,27 @@
 # Each step is one target, so any step can be rerun alone.
-# Later phases fill in stage | match | reason | golden | sync | report.
+# Later phases fill in match | reason | golden | sync | report.
+# Run from the golden-record/ folder.
 
-PY ?= .venv/Scripts/python
-ifeq ($(OS),)
-PY = .venv/bin/python
+ifeq ($(OS),Windows_NT)
+BIN = .venv/Scripts
+else
+BIN = .venv/bin
 endif
+PY  = $(BIN)/python
+DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data test clean
+.PHONY: all data stage test clean
 
-all: data
+all: data stage
 
 data:
 	$(PY) -m generator
+
+stage:
+	$(DBT) build
 
 test:
 	$(PY) -m pytest -q
 
 clean:
-	rm -rf data
+	rm -rf data dbt/target dbt/logs

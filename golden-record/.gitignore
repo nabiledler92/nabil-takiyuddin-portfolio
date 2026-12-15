@@ -4,6 +4,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
+# dbt build output
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+
 # Generated data: rebuilt by `python -m generator` (fixed seed, same every run)
 data/
 
