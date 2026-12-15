@@ -13,3 +13,4 @@ owlrl==7.6.2
 owlready2==0.51
 # Tests
 pytest>=8
+psycopg[binary]==3.3.10

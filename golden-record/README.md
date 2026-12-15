@@ -17,7 +17,8 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 3 | Entity resolution with Splink 5 | Done |
 | 4 | Reference model: the answer key both ontology tracks are scored on | Done |
 | 5 | Track A: hand-built OWL ontology, OWL 2 RL + SHACL with pySHACL | Done |
-| 6 to 10 | Track B (NVIDIA Auto Ontology), comparison, golden record, HubSpot sync, write-up | Not started |
+| 6 | Track B: NVIDIA Auto Ontology on Postgres | In progress: data, views and measures 3 to 5 done; the Auto Ontology compile and questions wait on an NVIDIA API key |
+| 7 to 10 | Comparison, golden record, HubSpot sync, write-up | Not started |
 
 ## Run it
 
@@ -34,6 +35,8 @@ python -m venv .venv
 .venv/Scripts/python -m eval.reference                    # or: make reference
 .venv/Scripts/python -m reasoning                         # or: make reason
 .venv/Scripts/python -m eval.tracks a                     # or: make score-a
+.venv/Scripts/python -m track_b                           # or: make track-b (needs Postgres, see phase 6)
+.venv/Scripts/python -m eval.tracks b                     # or: make score-b
 .venv/Scripts/python -m pytest -q                         # or: make test
 ```
 
@@ -286,3 +289,83 @@ visible households found.
 One more generator fix came out of this phase: a moved person's old-address
 registration now always predates their later ones. Before, "latest record wins"
 could pick the old home, and track A paired 6 movers with former housemates.
+
+## Phase 6: track B, NVIDIA Auto Ontology
+
+Track B runs the same staged records and Splink clusters through
+[NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) (Apache-2.0),
+set up as in my
+[auto-ontology-marketing-showcase](https://github.com/nabiledler92/auto-ontology-marketing-showcase):
+Docker, Postgres with pgvector, NVIDIA-hosted models. Auto Ontology drafts
+terms, column descriptions and joins from the database. It has no formal
+reasoner, so the parent, household and rule logic is written by hand as SQL
+views, the track B counterpart of `rules.ttl` and `shapes.ttl`.
+
+**Setup.**
+
+1. Clone `NVIDIA/auto-ontology` next to this repo and copy its `.env.example`
+   to `.env`. Set the passwords, `POSTGRES_PORT=5433` if 5432 is taken, the
+   `nvapi-` keys, and
+   `CONNECTION_STRINGS=postgresql://postgres:<password>@postgres:5432/golden_record`.
+2. `docker compose up -d postgres` in that folder.
+3. Put `TRACK_B_PG_DSN=postgresql://postgres:<password>@localhost:5433/golden_record`
+   in this folder's `.env` (git-ignored), then run `python -m track_b` and
+   `python -m eval.tracks b`.
+4. `docker compose up -d` for the full Auto Ontology stack, then compile the
+   `golden_record` database.
+
+The showcase's patch (`ChatOpenAI` instead of `ChatNVIDIA`) no longer applies
+to upstream. NVIDIA fixed the same rejected `guided_json` field in #547, so the
+plan is to compile unpatched and check the compile log for failed model calls,
+the symptom the patch fixed.
+
+**What Auto Ontology reads** (`track_b/sql/`):
+
+| Object | What it is |
+|---|---|
+| `customer.source_record` | One row per source record (1,942), with its Splink `customer_id`. No person names, emails, phones or street addresses: sampled values go to NVIDIA-hosted models. An address is an opaque id, a hash of postcode and normalised street |
+| `customer.contact_check` | Email and phone check results. The checks (`contact_checks.sql`, the same patterns as the SHACL shapes) run at load time on raw values in a temporary table, and only the result is stored |
+| `golden_customer` | One row per cluster: type, best company name, which systems it appears in |
+| `company_parent`, `company_ultimate_parent` | Parent links lifted to clusters, then a recursive walk to the top company, with a loop guard |
+| `key_account` | Top companies with 3 or more companies below |
+| `person_employer` | CRM contact's account, or a marketing record's typed company name when it matches exactly one company |
+| `person_home`, `household_pair`, `household` | Each person's latest home address, and the people who share it |
+| `record_rule_break` | All four planted rule types: invalid email, bad phone, contact without company, self-parent |
+
+`python -m track_b` loads Postgres, creates the views and copies their results
+into `golden.duckdb` as `track_b_*` tables, so `eval.tracks` scores both tracks
+with the same code.
+
+**Results so far (measures 3 to 5 and key accounts):**
+
+| Measure | Track A (OWL + SHACL) | Track B (SQL views) |
+|---|---|---|
+| Ultimate parent, all 258 companies | 119 right (46.1%), 5 unanswered | 119 right (46.1%), 0 unanswered |
+| Ultimate parent, where the data shows the link | 100% | 100% |
+| Household pairs, precision / recall against all true pairs | 96.4% / 28.5% | 96.4% / 28.5% |
+| Household pairs, recall against pairs visible in the data | 100% | 100% |
+| Pairs that include a person who moved out | 2 | 2 |
+| Rule breaks caught | 38 of 38, 0 false alarms | 38 of 38, 0 false alarms |
+| Key accounts, precision / recall | 100% / 22.2% | 100% / 22.2% |
+
+The two tracks tie on these measures. With the same clusters and the same
+logic, the same answers come out whether the logic is OWL rules or SQL. The
+interesting differences are in measures 1, 2 and 6 (concepts, links,
+questions), which need the Auto Ontology compile.
+
+The one gap is the 5 "unanswered" companies. They are the 4 planted
+self-parent accounts plus a subsidiary of one of them. Track A reads a
+self-link as "has a parent", so these companies never become a top company.
+Track B's view drops the self-link and calls each one its own top company.
+Neither answer is right, because the planted error replaced the real parent
+link. Only the record-level rule break (caught by both tracks) shows it.
+
+**Still to do:** compile with Auto Ontology (needs an NVIDIA API key), export
+the Ossie YAML and score concept and relationship coverage (measures 1 and 2),
+then ask the 17 answer-key questions 3 times each in its chat (measure 6), and
+log build effort.
+
+**Tests.** `tests/test_track_b.py` checks that loaded rows carry no person
+names or emails, and that addresses are opaque. With Postgres running, it also
+loads track B, checks no email reaches the database, and checks every planted
+rule break is caught. Without Postgres those tests skip.

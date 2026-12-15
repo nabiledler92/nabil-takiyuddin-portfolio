@@ -10,7 +10,7 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage match evaluate reference reason score-a classify test clean
+.PHONY: all data stage match evaluate reference reason score-a classify track-b score-b test clean
 
 all: data stage match evaluate reference reason score-a
 
@@ -34,6 +34,13 @@ reason:
 
 score-a:
 	$(PY) -m eval.tracks a
+
+# Track B needs the Postgres from Auto Ontology's docker compose (TRACK_B_PG_DSN in .env).
+track-b:
+	$(PY) -m track_b
+
+score-b:
+	$(PY) -m eval.tracks b
 
 # Needs Java (HermiT). Classifies the ontology plus the Acme slice.
 classify:
