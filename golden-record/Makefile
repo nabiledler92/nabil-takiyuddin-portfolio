@@ -10,7 +10,7 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage match evaluate reference reason score-a ask-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage compare golden score-golden sync-plan sync test clean
+.PHONY: all data stage match evaluate reference reason score-a ask-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage compare golden score-golden sync-plan sync report test clean
 
 all: data stage match evaluate reference reason score-a golden score-golden
 
@@ -81,6 +81,10 @@ sync-plan:
 
 sync:
 	$(PY) -m sync
+
+# Phase 10: the before-and-after metrics report (docs/metrics.md).
+report:
+	$(PY) -m eval.report
 
 # Needs Java (HermiT). Classifies the ontology plus the Acme slice.
 classify:

@@ -8,6 +8,21 @@ households, written back to HubSpot. All data is synthetic.
 "ACME SDN. BHD." in the ERP, and marketing emails people at acme.com.my as
 separate leads. Nobody can say how much Acme Group spends with us.
 
+**The results**, scored against the generator's truth set
+([`docs/metrics.md`](docs/metrics.md)):
+- **Duplicates:** the duplicate rate fell from 33.1% of source rows to 1.0% of
+  golden records.
+- **Company links:** 79.8% of golden people are linked to a company, against
+  41.9% of person rows before.
+- **Consent:** 21 people would be emailed without consent, against 43 with no
+  survivorship rules.
+- **HubSpot:** 1,310 records synced, and a second run changes nothing.
+
+The write-up is the portfolio case study
+[`/projects/customer-golden-record-mdm-ontology`](https://nabil-takiyuddin.dev/projects/customer-golden-record-mdm-ontology).
+The decisions are in [`docs/adr/`](docs/adr/), and a 3-minute demo script is
+in [`docs/demo.md`](docs/demo.md).
+
 ## Status
 
 | Phase | What | State |
@@ -21,7 +36,7 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 7 | Comparing both tracks on one scorecard | Done (build effort not logged in hours) |
 | 8 | Golden record: survivorship rules, field lineage, steward queue | Done |
 | 9 | Sync to HubSpot: upsert by golden ID, labelled links, idempotent re-runs | Done |
-| 10 | Metrics, demo, write-up | Not started |
+| 10 | Metrics report, demo script, decision records, portfolio page | Done, except the video, which is recorded from `docs/demo.md` |
 
 ## Run it
 
@@ -47,6 +62,8 @@ python -m venv .venv
 .venv/Scripts/python -m sync --dry-run                    # or: make sync-plan (sends nothing)
 .venv/Scripts/python -m sync                              # or: make sync (needs a HubSpot key, see phase 9)
 .venv/Scripts/python -m sync.audit                        # what HubSpot holds beyond the sync
+.venv/Scripts/python -m eval.report                       # or: make report (docs/metrics.md)
+.venv/Scripts/python -m demo                              # the demo's six scenes; `python -m demo 3` for one
 .venv/Scripts/python -m pytest -q                         # or: make test
 ```
 
@@ -694,3 +711,33 @@ memory. A second run sends nothing, and one changed job title updates exactly
 one contact. Parent links use the child-to-parent label. An unlabelled link to
 the right company still gets the primary label. The payload gives each email
 to one contact only, and never makes a top company its own child.
+
+## Phase 10: metrics, demo and write-up
+
+- **Metrics.** `python -m eval.report` writes
+  [`docs/metrics.md`](docs/metrics.md): each measure from the plan, before
+  (the three source exports) and after (the golden record), scored against the
+  truth set.
+- **Demo.** `python -m demo` prints the six scenes of the 3-minute demo, from
+  Acme in the three systems to the metrics table, so the recording shows real
+  output. [`docs/demo.md`](docs/demo.md) is the script, with timings and what
+  to say. Scene 5 reads the company back from HubSpot and changes nothing.
+- **Decisions.** Five short records in [`docs/adr/`](docs/adr/):
+  1. Splink matches records, and neither ontology does.
+  2. pySHACL runs in memory, not on a graph database.
+  3. The golden record uses track A's facts.
+  4. The most recent record wins legal name, not the ERP.
+  5. The HubSpot sync reads before it writes, keyed by golden ID.
+- **Write-up.** Case study CS-08 on the portfolio site,
+  `/projects/customer-golden-record-mdm-ontology`, written up from this
+  README. It includes an architecture diagram that follows the site's light
+  and dark themes, and an FAQ. Its structured data is Article,
+  SoftwareSourceCode (pointing at this folder) and FAQPage.
+
+**Not done here:**
+- **The video.** It's recorded from `docs/demo.md`.
+- **Search Console.** Tracking the page there, after it goes live, is a manual
+  step.
+- **FAQ rich results.** Google shows FAQ rich results only for a few
+  authoritative sites, so the FAQPage markup is there for answer engines, not
+  for search snippets.

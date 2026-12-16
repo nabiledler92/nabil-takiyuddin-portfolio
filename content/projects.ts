@@ -19,7 +19,7 @@ export type CaseStudy = {
   title: string;
   shortTitle: string;
   /** schema.org type used in JSON-LD. */
-  schemaType: "ScholarlyArticle" | "CreativeWork";
+  schemaType: "ScholarlyArticle" | "CreativeWork" | "Article";
   course: { code: string; name: string };
   format: "Individual" | "Group";
   /** Human-readable label, e.g. "Dissertation" or "Group project". */
@@ -44,6 +44,12 @@ export type CaseStudy = {
   context?: { label: string; value: string };
   /** External links shown under the page intro, e.g. the source code. */
   links?: { label: string; href: string }[];
+  /** A public code repository; adds SoftwareSourceCode to the JSON-LD. */
+  sourceCode?: { url: string; languages: string[] };
+  /** An architecture diagram shown with the approach (see components/diagrams). */
+  diagram?: "golden-record";
+  /** Questions and answers shown at the end; adds FAQPage to the JSON-LD. */
+  faq?: { q: string; a: string }[];
   tags: ProjectTag[];
   keywords: string[];
 };
@@ -525,6 +531,133 @@ export const caseStudies: CaseStudy[] = [
       "Azure Container Apps",
       "Future Health Digital Innovation Challenge",
       "hackathon",
+    ],
+  },
+  {
+    slug: "customer-golden-record-mdm-ontology",
+    code: "CS-08",
+    title: "Keeping Customer Records Consistent Across CRM, ERP and Marketing with MDM and Ontology Reasoning",
+    shortTitle: "Customer golden record with MDM and ontology reasoning",
+    schemaType: "Article",
+    course: { code: "Open-source build", name: "Customer golden record" },
+    format: "Individual",
+    formatLabel: "Personal project",
+    date: "December 2026",
+    context: { label: "Type", value: "Open-source portfolio project" },
+    links: [
+      {
+        label: "Source code",
+        href: "https://github.com/nabiledler92/nabil-takiyuddin-portfolio/tree/main/golden-record",
+      },
+    ],
+    sourceCode: {
+      url: "https://github.com/nabiledler92/nabil-takiyuddin-portfolio/tree/main/golden-record",
+      languages: ["Python", "SQL", "SPARQL", "Turtle"],
+    },
+    diagram: "golden-record",
+    metaTitle: "Customer Golden Record: MDM + Ontology | Nabil Takiyuddin",
+    metaDescription:
+      "How I combined master data management, entity resolution and ontology reasoning to build one golden customer record across CRM, ERP and marketing tools.",
+    summary:
+      "A golden record merges the copies of one customer held in a CRM, an ERP and a marketing platform into one record you can trust. I built one with open-source tools: Splink for matching, an OWL ontology with SHACL rules for parent companies and households, and tested survivorship rules, then synced it to HubSpot. The duplicate rate fell from 33% to 1%.",
+    highlight: { value: "1%", label: "duplicate rate, down from 33%" },
+    problem: [
+      "A company keeps the same customer in three tools. Sales has \"Acme Sdn. Bhd.\" in the CRM, finance bills \"ACME SDN. BHD.\" in the ERP under two registration numbers, and marketing has 11 form fills spelling Acme 7 ways. Nobody can answer how much Acme Group spends, or who in the group opened the last campaign.",
+      "The project builds that situation on purpose: 1,942 synthetic rows for 1,299 real customers, with planted traps (renamed companies, stale job titles, hidden parent links, bad emails) and a truth set, so every step can be measured rather than claimed.",
+    ],
+    approach: [
+      {
+        title: "Match the records",
+        text: "dbt standardises the three exports in DuckDB. Splink 5 clusters them, using names, registration numbers, phones, addresses and email domains, with must-not-link rules for two people with one name at one company.",
+      },
+      {
+        title: "Reason over them",
+        text: "A hand-built OWL ontology and SHACL rules, run with pySHACL, infer each company's ultimate parent, households from shared home addresses and key accounts, and flag bad records. HermiT checks the ontology is consistent.",
+      },
+      {
+        title: "Compare two ontologies",
+        text: "The same data goes through NVIDIA Auto Ontology on Postgres. Both tracks are scored on one answer key: concept and link coverage, rule accuracy, and 17 questions asked 3 times each.",
+      },
+      {
+        title: "Build the golden record",
+        text: "Survivorship rules pick each field's value, and every value records its source and rule. The plan's rules were tested against the truth set, and the data overruled four of them. Conflicts go to a steward queue.",
+      },
+      {
+        title: "Sync it back",
+        text: "Companies and contacts are upserted to HubSpot by a unique golden ID, with each contact's employer as primary company and each company under its group's top company. The sync reads before it writes.",
+      },
+      {
+        title: "Measure everything",
+        text: "Each phase is scored against the truth set, and the README records what didn't work as well as what did. 111 automated tests cover the pipeline.",
+      },
+    ],
+    results: {
+      metrics: [
+        { value: "33% → 1%", label: "Duplicate rate", note: "1,942 rows to 1,310 records" },
+        { value: "42% → 80%", label: "People linked to a company", note: "78.5% to the right one" },
+        { value: "43 → 21", label: "Emailed without consent", note: "Strictest consent wins" },
+        { value: "0", label: "Changes on a re-sync", note: "1,310 records in HubSpot" },
+      ],
+      notes: [
+        "Matching: companies 100% precision and recall, people 99.5% precision and 97.3% recall, scored pair by pair.",
+        "The data overruled the plan's \"ERP wins legal name\" rule: finance never updates a renamed company's name, so all 8 renamed companies came out stale. The most recent record gets 257 of 258 right, and the steward queue holds all 8.",
+        "Ultimate parents are 100% right where the CRM has the parent links, but 45% of those links are missing, so only 119 of 258 can be right. Rules can't invent links the data doesn't have.",
+        "Hand-built OWL against NVIDIA Auto Ontology: a tie on parents, households and rule breaks. On the 17 questions, hand-written SPARQL got 18 of 51 answers right in milliseconds; Auto Ontology's chat got 13 of 51 at a 54-second median, with no queries to write.",
+        "Limits: the data is synthetic, and build hours weren't logged. Next would be real-time sync, a triple store, and LLM-assisted matching for the hard cases.",
+      ],
+    },
+    tools: [
+      "Python",
+      "DuckDB",
+      "dbt",
+      "Splink",
+      "OWL 2 RL",
+      "SHACL",
+      "pySHACL",
+      "rdflib",
+      "SPARQL",
+      "HermiT",
+      "PostgreSQL",
+      "NVIDIA Auto Ontology",
+      "Docker",
+      "HubSpot API",
+      "pytest",
+    ],
+    role: "Solo project: designed and built the data generator, matching, both ontology tracks, the golden record, the HubSpot sync and the scoring, with Claude Code as a coding assistant.",
+    tags: ["Data Engineering"],
+    keywords: [
+      "master data management",
+      "MDM",
+      "golden record",
+      "customer 360",
+      "entity resolution",
+      "ontology reasoning",
+      "OWL",
+      "SHACL",
+      "knowledge graph",
+      "survivorship rules",
+      "Splink",
+      "NVIDIA Auto Ontology",
+      "HubSpot",
+      "CRM, ERP and marketing",
+    ],
+    faq: [
+      {
+        q: "What is the difference between MDM and a knowledge graph?",
+        a: "Master data management decides which records are the same customer and which value of each field to trust, and keeps one golden record. A knowledge graph describes how things relate, such as parent companies and households, and lets rules derive new facts. Graph-native MDM products such as Reltio and TopQuadrant, and semantic layers such as Stardog and Timbr, combine the two. This project builds the same pattern with open-source tools.",
+      },
+      {
+        q: "Do you need OWL reasoning for MDM?",
+        a: "Not for matching: Splink did that, and neither ontology could. Reasoning earns its place for facts that follow from links, such as a company's ultimate parent through several levels, households from shared addresses, and rule checks like a company that is its own parent. Here, SQL views got the same answers on the same links. The rules' advantage was being explicit and testable, not more accurate.",
+      },
+      {
+        q: "How do you measure data quality improvement?",
+        a: "Against a truth set. The synthetic data knows which rows are the same customer and what every field should be. So each step is scored: duplicate rate, match precision and recall, field values right, rule breaks caught, and whether a re-sync changes anything.",
+      },
+      {
+        q: "How does a hand-built OWL ontology compare with NVIDIA Auto Ontology?",
+        a: "On the same data and answer key, they tied on parents, households and rule breaks. The hand-built ontology covered every reference concept, but only because it was written for them. Auto Ontology drafted a third of them from one 92-second compile, and its chat answered questions with no query writing, but it needed hand-written views and its inferred joins needed checking.",
+      },
     ],
   },
 ];

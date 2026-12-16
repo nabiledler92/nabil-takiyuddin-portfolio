@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
+import { GoldenRecordArchitecture } from "@/components/diagrams/GoldenRecordArchitecture";
 import { JsonLd } from "@/components/JsonLd";
 import { profile } from "@/content/profile";
 import { caseContext, caseStudies, getCaseStudy } from "@/content/projects";
@@ -9,6 +10,8 @@ import { caseStudyLd } from "@/lib/jsonld";
 import { SITE_NAME } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
+
+const DIAGRAMS = { "golden-record": GoldenRecordArchitecture } as const;
 
 export const dynamicParams = false;
 
@@ -84,7 +87,9 @@ export default async function CaseStudyPage({ params }: Props) {
     { id: "results", label: "Results" },
     { id: "tools", label: "Tools" },
     { id: "team", label: "Role & team" },
+    ...(cs.faq?.length ? [{ id: "faq", label: "FAQ" }] : []),
   ];
+  const Diagram = cs.diagram ? DIAGRAMS[cs.diagram] : null;
 
   const facts = [
     ...(cs.context ? [] : [{ label: "Course", value: `${cs.course.code} ${cs.course.name}` }]),
@@ -224,6 +229,11 @@ export default async function CaseStudyPage({ params }: Props) {
             </Block>
 
             <Block id="approach" index="02 · Approach" title="The approach">
+              {Diagram ? (
+                <div className="mb-6">
+                  <Diagram />
+                </div>
+              ) : null}
               <ol className="grid gap-4 sm:grid-cols-2">
                 {cs.approach.map((a, i) => (
                   <li key={a.title} className="panel panel-hover p-5 sm:p-6">
@@ -308,6 +318,19 @@ export default async function CaseStudyPage({ params }: Props) {
                 </ul>
               ) : null}
             </Block>
+
+            {cs.faq?.length ? (
+              <Block id="faq" index="06 · FAQ" title="Questions people ask">
+                <dl className="max-w-3xl space-y-6">
+                  {cs.faq.map((f) => (
+                    <div key={f.q} className="panel p-5 sm:p-6">
+                      <dt className="text-lg font-semibold tracking-tight text-ink">{f.q}</dt>
+                      <dd className="mt-2 text-base leading-relaxed text-pretty text-soft">{f.a}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Block>
+            ) : null}
           </div>
         </div>
 

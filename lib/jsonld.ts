@@ -88,6 +88,33 @@ export function caseStudyLd(cs: CaseStudy) {
         ...(contributors.length ? { contributor: contributors } : {}),
         isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID, url: SITE_URL, name: SITE_NAME },
       },
+      ...(cs.sourceCode
+        ? [
+            {
+              "@type": "SoftwareSourceCode",
+              "@id": `${url}#code`,
+              name: cs.shortTitle,
+              codeRepository: cs.sourceCode.url,
+              programmingLanguage: cs.sourceCode.languages,
+              author: { "@id": PERSON_ID },
+              isBasedOn: { "@id": `${url}#work` },
+            },
+          ]
+        : []),
+      ...(cs.faq?.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${url}#faq`,
+              url,
+              mainEntity: cs.faq.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ]
+        : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
