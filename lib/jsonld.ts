@@ -103,6 +103,23 @@ export function caseStudyLd(cs: CaseStudy) {
             },
           ]
         : []),
+      ...(cs.video
+        ? [
+            {
+              "@type": "VideoObject",
+              "@id": `${url}#video`,
+              name: cs.video.title,
+              description: cs.video.note ?? cs.summary,
+              thumbnailUrl: `https://i.ytimg.com/vi/${cs.video.youtubeId}/hqdefault.jpg`,
+              uploadDate: cs.video.uploadDate,
+              duration: cs.video.duration,
+              embedUrl: `https://www.youtube-nocookie.com/embed/${cs.video.youtubeId}`,
+              contentUrl: `https://www.youtube.com/watch?v=${cs.video.youtubeId}`,
+              author: { "@id": PERSON_ID },
+              isPartOf: { "@id": `${url}#work` },
+            },
+          ]
+        : []),
       ...(cs.faq?.length
         ? [
             {

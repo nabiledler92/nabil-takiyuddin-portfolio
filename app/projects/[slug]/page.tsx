@@ -95,6 +95,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const [article, ...moreArticles] = articlesForCaseStudy(cs.slug);
 
   const toc = [
+    ...(cs.video ? [{ id: "video", label: "Watch" }] : []),
     { id: "problem", label: "Problem" },
     { id: "approach", label: "Approach" },
     { id: "results", label: "Results" },
@@ -291,6 +292,36 @@ export default async function CaseStudyPage({ params }: Props) {
           </nav>
 
           <div className="min-w-0 space-y-16 sm:space-y-20">
+            {cs.video ? (
+              <Block id="video" index={`${sectionIndex("video")} · Watch`} title="Watch the explainer">
+                {cs.video.note ? (
+                  <p className="max-w-3xl text-base leading-relaxed text-pretty text-soft sm:text-lg">{cs.video.note}</p>
+                ) : null}
+                <div className="panel ticks mt-6 overflow-hidden p-0">
+                  <div className="relative aspect-video w-full">
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${cs.video.youtubeId}?rel=0`}
+                      title={cs.video.title}
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full border-0"
+                    />
+                  </div>
+                </div>
+                <a
+                  href={`https://www.youtube.com/watch?v=${cs.video.youtubeId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost mt-5"
+                  {...trackAttrs("case_study_link_click", { case_study: cs.slug, link_type: "video" })}
+                >
+                  Watch on YouTube <ArrowUpRight />
+                </a>
+              </Block>
+            ) : null}
+
             <Block id="problem" index={`${sectionIndex("problem")} · Problem`} title="The problem">
               <div className="max-w-3xl space-y-4">
                 {cs.problem.map((p) => (

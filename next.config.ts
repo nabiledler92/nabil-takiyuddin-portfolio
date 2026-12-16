@@ -31,6 +31,8 @@ const CLARITY = "https://*.clarity.ms https://c.bing.com";
 // Live app embedded on the kopi-sentiment-idss case study (content/projects.ts `demo`).
 // It allows being framed by this site through its own frame-ancestors policy.
 const EMBEDDED_DEMOS = "https://idss.nabil-takiyuddin.dev";
+// Case study videos (content/projects.ts `video`), in YouTube's privacy-enhanced mode.
+const YOUTUBE = "https://www.youtube-nocookie.com";
 
 const csp = [
   "default-src 'self'",
@@ -39,7 +41,7 @@ const csp = [
   `img-src 'self' data: blob: ${IMG_ANY}`,
   "font-src 'self' https://fonts.gstatic.com",
   `connect-src 'self' ${GTM} ${GA} ${GOOGLE} ${CLARITY}`,
-  `frame-src ${GTM} ${EMBEDDED_DEMOS}`,
+  `frame-src ${GTM} ${EMBEDDED_DEMOS} ${YOUTUBE}`,
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
