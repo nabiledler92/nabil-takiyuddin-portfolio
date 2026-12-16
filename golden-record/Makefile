@@ -10,7 +10,7 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage match evaluate reference reason score-a ask-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage compare golden score-golden test clean
+.PHONY: all data stage match evaluate reference reason score-a ask-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage compare golden score-golden sync-plan sync test clean
 
 all: data stage match evaluate reference reason score-a golden score-golden
 
@@ -74,6 +74,13 @@ golden:
 
 score-golden:
 	$(PY) -m eval.golden
+
+# Phase 9: HubSpot (HUBSPOT_SERVICE_KEY in .env). sync-plan sends nothing.
+sync-plan:
+	$(PY) -m sync --dry-run
+
+sync:
+	$(PY) -m sync
 
 # Needs Java (HermiT). Classifies the ontology plus the Acme slice.
 classify:

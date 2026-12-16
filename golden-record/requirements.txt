@@ -11,6 +11,8 @@ rdflib==7.6.0
 pyshacl==0.40.2
 owlrl==7.6.2
 owlready2==0.51
+# Phases 6 and 9: Auto Ontology and HubSpot APIs
+requests==2.34.2
 # Tests
 pytest>=8
 psycopg[binary]==3.3.10

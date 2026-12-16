@@ -20,7 +20,8 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 6 | Track B: NVIDIA Auto Ontology on Postgres | Done (build effort not logged in hours; see phase 6) |
 | 7 | Comparing both tracks on one scorecard | Done (build effort not logged in hours) |
 | 8 | Golden record: survivorship rules, field lineage, steward queue | Done |
-| 9 and 10 | HubSpot sync, write-up | Not started |
+| 9 | Sync to HubSpot: upsert by golden ID, labelled links, idempotent re-runs | Done |
+| 10 | Metrics, demo, write-up | Not started |
 
 ## Run it
 
@@ -43,6 +44,9 @@ python -m venv .venv
 .venv/Scripts/python -m eval.compare                      # or: make compare (both tracks scored first)
 .venv/Scripts/python -m golden                            # or: make golden
 .venv/Scripts/python -m eval.golden                       # or: make score-golden
+.venv/Scripts/python -m sync --dry-run                    # or: make sync-plan (sends nothing)
+.venv/Scripts/python -m sync                              # or: make sync (needs a HubSpot key, see phase 9)
+.venv/Scripts/python -m sync.audit                        # what HubSpot holds beyond the sync
 .venv/Scripts/python -m pytest -q                         # or: make test
 ```
 
@@ -617,3 +621,76 @@ database it checks:
 - every golden email is valid;
 - the chosen rules score at least as well as the plan's;
 - the steward queue holds every renamed company.
+
+## Phase 9: sync to HubSpot
+
+`python -m sync` pushes the golden record to a free HubSpot account:
+- 258 companies, with name, domain, phone, registration number and a key
+  account flag;
+- 1,052 contacts, with name, email, mobile, job title, consent and household;
+- 839 contact-to-company links: the golden employer, set as the contact's
+  primary company;
+- 71 child-to-parent company links, each company under its group's top
+  company. HubSpot holds one parent per company, so each group is flattened.
+
+**How a re-run changes nothing.** Every record carries `golden_id`, a custom
+property with unique values, so upserts update the same record instead of
+adding one. Before sending anything, the sync reads what HubSpot holds and
+compares it the way HubSpot stores values (an empty value equals a missing one,
+and email and domain ignore case). It upserts only what's new or different,
+and creates only links that are missing.
+
+| Run | Companies | Contacts | Links created | API calls | Time |
+|---|---|---|---|---|---|
+| 1st | 258 created | 1,052 created | 507 employer, 71 parent | 63 | 51 s |
+| 2nd | 258 unchanged | 1,052 unchanged | 0 | 22 | 12 s |
+| 3rd, after the primary-company change | unchanged | unchanged | 392 primary labels | | |
+| 4th | 258 unchanged | 1,052 unchanged | 0 | 22 | |
+
+The run reports hold counts only, no record values. They're in
+[`sync/results/`](sync/results/).
+
+**What HubSpot did on its own.** `python -m sync.audit` compares HubSpot with
+the golden record. It found:
+- **HubSpot linked contacts to companies by email domain.** On the first run,
+  332 of the 839 employer links were already there before the sync created
+  them, and HubSpot added 524 more. That's the account's automatic
+  company-association setting, which was still on. Its guess is wrong where
+  group companies share a domain: every Acme company uses `acme.com.my`.
+- **It chose each contact's primary company by domain.** So the sync now sets
+  the golden employer as primary (HubSpot's association type 1), and HubSpot
+  moves the label from its guess. All 839 golden employers are now primary.
+  The 132 primary labels elsewhere all belong to contacts with no golden
+  employer, where HubSpot's guess is the only one.
+- **It created companies from contact email domains.** 24 companies without a
+  `golden_id` appeared during the first run, and HubSpot linked golden
+  contacts to 23 of them. Nothing in the golden record points at them. One
+  contact without a `golden_id` also appeared, which the sync didn't send.
+- **The account wasn't empty.** It held 45 companies and 76 contacts before the
+  first run. The sync doesn't touch them: it only writes records keyed by
+  `golden_id`, and no golden contact's email clashed with theirs.
+
+**Choices worth knowing.**
+- **One email per contact.** HubSpot allows one contact per email. One pair of
+  golden people share an address, which is a matching miss. The one with more
+  source records keeps the email, and the other is sent without one.
+- **Names go in `firstname`.** Malaysian names don't split cleanly into first
+  and last name ("Siti Aminah binti Hamzah"), so the whole golden name goes in
+  one field.
+- **Consent is a property, not a subscription.** `golden_email_consent` records
+  the golden value. HubSpot's subscription status is managed through its own
+  API, and this sync doesn't send it.
+- **The key is a Service Key.** HubSpot stopped creating private apps on
+  26 October 2026. Create a key under Development → Keys → Service keys with
+  the `crm.objects.companies`, `crm.objects.contacts` (read and write) and
+  `crm.schemas.companies.write` / `crm.schemas.contacts.write` scopes. Put it in
+  `.env` as `HUBSPOT_SERVICE_KEY`; the file is git-ignored. Turn off automatic
+  company creation and association in the account first.
+- **Don't send campaigns from this account.** The contacts are synthetic, but
+  some generated personal emails and company domains could be real.
+
+**Tests.** `tests/test_sync.py` runs the sync against a fake HubSpot in
+memory. A second run sends nothing, and one changed job title updates exactly
+one contact. Parent links use the child-to-parent label. An unlabelled link to
+the right company still gets the primary label. The payload gives each email
+to one contact only, and never makes a top company its own child.
