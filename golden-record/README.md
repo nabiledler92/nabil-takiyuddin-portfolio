@@ -19,7 +19,8 @@ separate leads. Nobody can say how much Acme Group spends with us.
 | 5 | Track A: hand-built OWL ontology, OWL 2 RL + SHACL with pySHACL | Done |
 | 6 | Track B: NVIDIA Auto Ontology on Postgres | Done (build effort not logged in hours; see phase 6) |
 | 7 | Comparing both tracks on one scorecard | Done (build effort not logged in hours) |
-| 8 to 10 | Golden record, HubSpot sync, write-up | Not started |
+| 8 | Golden record: survivorship rules, field lineage, steward queue | Done |
+| 9 and 10 | HubSpot sync, write-up | Not started |
 
 ## Run it
 
@@ -40,6 +41,8 @@ python -m venv .venv
 .venv/Scripts/python -m track_b                           # or: make track-b (needs Postgres, see phase 6)
 .venv/Scripts/python -m eval.tracks b                     # or: make score-b
 .venv/Scripts/python -m eval.compare                      # or: make compare (both tracks scored first)
+.venv/Scripts/python -m golden                            # or: make golden
+.venv/Scripts/python -m eval.golden                       # or: make score-golden
 .venv/Scripts/python -m pytest -q                         # or: make test
 ```
 
@@ -533,3 +536,84 @@ hand-made graph after the real rules. That's how the first Q03 was caught: its
 never counted. It also checks there is one query per question, that SPARQL
 rows score like chat rows, that the scorer falls back to the committed track B
 results when Postgres is down, and that track A's coverage review is complete.
+
+## Phase 8: the golden record
+
+`python -m golden` writes three tables to `golden.duckdb`:
+
+| Table | One row per | What it holds |
+|---|---|---|
+| `golden_customer` | golden party (1,310: 258 companies, 1,052 people) | every field, plus track A's links: employer, ultimate parent, key account, household |
+| `field_lineage` | golden party and field (6,619) | the winning value, the source record and date it came from, the rule that picked it, how many records offered a value, and whether they disagreed |
+| `steward_queue` | disagreement worth a person's time (126) | legal name, registration number, consent and job title conflicts |
+
+`field_lineage` answers "where did this value come from?" For Acme Sdn Bhd,
+the registration number comes from ERP record `0000100001`. It was picked by
+the rule "a 12-digit (post-2019) number wins", and it's flagged because the
+company's 3 records disagree.
+
+**The rules were tested, not assumed.** The rules are in
+[`golden/rules.py`](golden/rules.py). Each field has the plan's rule, and some
+fields have one alternative, written where a known pattern in the sources could
+beat the plan's rule. `python -m eval.golden` scores both against the truth
+set. It also scores a no-rules baseline that takes an arbitrary record. The
+golden record uses the better rule per field:
+
+| Field | No rules | Plan's rule | Chosen rule | Chosen |
+|---|---|---|---|---|
+| Legal name (258) | 252 | 250: ERP wins | **257** | most recent record |
+| Registration no. (182) | 131 | 134: ERP wins | **144** | a 12-digit number, then ERP |
+| Email (1,049) | 1,024 | 1,025: most recent | **1,032** | CRM, then most recent |
+| Job title (809) | 736 | 732: CRM wins | **736** | most recent record |
+| Consent (1,052) | 988 | **993**: any opt-out wins | 993 | the plan's |
+| Name (1,052) | 726 | **770**: CRM wins | 770 | the plan's |
+
+Phone, mobile, website and industry come out right whatever the rule, because
+the sources agree on them.
+
+What the scores showed:
+- **"ERP wins legal name" is the wrong rule here.** Finance never updates the
+  legal name after a company renames, so the ERP keeps the old one. All 8
+  renamed companies came out stale under the plan's rule. The most recent
+  record fixes 7. The eighth has a bill-to account that finance opened in
+  2024 under the old name, so no date-based rule can see it. The steward
+  queue holds all 8.
+- **The ERP also keeps pre-2019 registration numbers.** Preferring the 12-digit
+  format fixes 10 more. The 38 still wrong have only the old number in every
+  record.
+- **"Most recent wins" picks typos for email.** People type their own email
+  into marketing forms, and the newest form fill can be the misspelled one.
+  CRM addresses, entered by sales, are cleaner.
+- **"CRM wins job title" keeps stale titles.** The CRM still has the old title
+  after a promotion. The most recent record is a little better, and 73 titles
+  are still out of date in every source.
+- **"Any opt-out wins" is right for consent, even though it scores lower than
+  some rules.** Wrong answers are not all equal here. Compared with no rules,
+  it halves the people the golden record would email without consent, from
+  43 to 21. The cost is more over-cautious "no"s, 38 instead of 21. The 21
+  left have no opt-out in any record.
+- **Names stay at 73%,** and survivorship can't fix them. 209 of the 282 misses
+  are people with one record. The rest are spellings like "Mohd" for
+  "Muhammad" and "St." for "Siti" in every record. The scorer accepts word
+  order, "bin"/"binti" and English names ("Karen Ong").
+
+**A caveat on choosing rules.** I picked between the plan's rule and the
+alternative by scoring both on the truth set, which a real project doesn't
+have. There, the same choice would be made on a sample that data stewards had
+checked. Each alternative was written before it was scored, from a known way
+the sources go wrong, and there was only one per field.
+
+**The links.** From track A: 839 people have an employer (10 have two, because
+their company is split across two clusters), 86 people are in 39 households,
+and 8 companies are key accounts. 213 people have no employer: marketing-only
+people whose typed company name matched no company exactly.
+
+**Tests.** `tests/test_golden.py` runs the rules on hand-made records: a
+renamed company where the plan's rule keeps the old name, an opt-out that
+beats a newer opt-in, and a CRM email that beats a newer typo. On the test
+database it checks:
+- one golden row per cluster;
+- every value comes from a record in its own cluster;
+- every golden email is valid;
+- the chosen rules score at least as well as the plan's;
+- the steward queue holds every renamed company.

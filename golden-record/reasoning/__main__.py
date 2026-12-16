@@ -9,12 +9,15 @@
      track_a_household_pairs   pairs of people in one household
      track_a_key_accounts      top companies with 3+ companies below
      track_a_violations        every SHACL result, with its focus node
+     track_a_works_for         person party -> employer party
+     track_a_member_of         person party -> household
    and the graphs to data/reasoning/ (the full inferred graph, and an Acme
    slice small enough to open in Protégé).
 """
 
 from __future__ import annotations
 
+import hashlib
 import sys
 import time
 from pathlib import Path
@@ -100,6 +103,10 @@ def main() -> int:
     households = sorted({tuple(sorted((local_id(s), local_id(o))))
                          for s, o in data.subject_objects(C.sameHouseholdAs) if s != o})
     keys = sorted(local_id(s) for s in data.subjects(RDF.type, C.KeyAccount))
+    works_for = sorted({(local_id(s), local_id(o)) for s, o in data.subject_objects(C.worksFor)})
+    # household ids are hashed, since the IRI is built from the address
+    member_of = sorted({(local_id(s), "hh_" + hashlib.sha256(str(o).encode()).hexdigest()[:12])
+                        for s, o in data.subject_objects(C.memberOf)})
     found = violations(report)
 
     con.execute("create or replace table track_a_ultimate_parent (cluster_id varchar, ultimate_parent_cluster_id varchar)")
@@ -108,6 +115,11 @@ def main() -> int:
     con.executemany("insert into track_a_household_pairs values (?, ?)", households)
     con.execute("create or replace table track_a_key_accounts (cluster_id varchar)")
     con.executemany("insert into track_a_key_accounts values (?)", [(k,) for k in keys])
+    # links the golden record and the HubSpot sync use (phases 8 and 9)
+    con.execute("create or replace table track_a_works_for (person_cluster_id varchar, org_cluster_id varchar)")
+    con.executemany("insert into track_a_works_for values (?, ?)", works_for)
+    con.execute("create or replace table track_a_member_of (person_cluster_id varchar, household_id varchar)")
+    con.executemany("insert into track_a_member_of values (?, ?)", member_of)
     con.execute("""create or replace table track_a_violations (
         focus_kind varchar, focus_id varchar, check_name varchar, path varchar, value varchar, message varchar)""")
     con.executemany("insert into track_a_violations values (?, ?, ?, ?, ?, ?)", found)

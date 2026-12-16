@@ -10,9 +10,9 @@ endif
 PY  = $(BIN)/python
 DBT = $(BIN)/dbt --project-dir dbt --profiles-dir dbt
 
-.PHONY: all data stage match evaluate reference reason score-a ask-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage compare test clean
+.PHONY: all data stage match evaluate reference reason score-a ask-a classify track-b score-b ao-compile ao-export ao-ask score-answers score-coverage compare golden score-golden test clean
 
-all: data stage match evaluate reference reason score-a
+all: data stage match evaluate reference reason score-a golden score-golden
 
 data:
 	$(PY) -m generator
@@ -67,6 +67,13 @@ score-coverage:
 # Phase 7: both tracks side by side (needs score-a, ask-a and the track B scores).
 compare:
 	$(PY) -m eval.compare
+
+# Phase 8: the golden record (survivorship, field lineage, steward queue), then its score.
+golden:
+	$(PY) -m golden
+
+score-golden:
+	$(PY) -m eval.golden
 
 # Needs Java (HermiT). Classifies the ontology plus the Acme slice.
 classify:
