@@ -1,0 +1,269 @@
+{
+  "naive": {
+    "legal_name": {
+      "scored": 258,
+      "right": 252,
+      "share_right": 0.9767,
+      "stale": 6
+    },
+    "registration_no": {
+      "scored": 182,
+      "right": 131,
+      "share_right": 0.7198,
+      "stale": 51
+    },
+    "phone": {
+      "scored": 243,
+      "right": 243,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "website_domain": {
+      "scored": 172,
+      "right": 172,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "industry": {
+      "scored": 153,
+      "right": 153,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "full_name": {
+      "scored": 1052,
+      "right": 726,
+      "share_right": 0.6901,
+      "stale": 0
+    },
+    "email": {
+      "scored": 1049,
+      "right": 1024,
+      "share_right": 0.9762,
+      "stale": 0
+    },
+    "mobile": {
+      "scored": 825,
+      "right": 824,
+      "share_right": 0.9988,
+      "stale": 0
+    },
+    "email_consent": {
+      "scored": 1052,
+      "right": 988,
+      "share_right": 0.9392,
+      "stale": 0,
+      "wrong_yes_emailed_without_consent": 43,
+      "wrong_no_over_cautious": 21
+    },
+    "job_title": {
+      "scored": 809,
+      "right": 736,
+      "share_right": 0.9098,
+      "stale": 73
+    }
+  },
+  "planned": {
+    "legal_name": {
+      "scored": 258,
+      "right": 250,
+      "share_right": 0.969,
+      "stale": 8
+    },
+    "registration_no": {
+      "scored": 182,
+      "right": 134,
+      "share_right": 0.7363,
+      "stale": 48
+    },
+    "phone": {
+      "scored": 243,
+      "right": 243,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "website_domain": {
+      "scored": 172,
+      "right": 172,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "industry": {
+      "scored": 153,
+      "right": 153,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "full_name": {
+      "scored": 1052,
+      "right": 770,
+      "share_right": 0.7319,
+      "stale": 0
+    },
+    "email": {
+      "scored": 1049,
+      "right": 1025,
+      "share_right": 0.9771,
+      "stale": 0
+    },
+    "mobile": {
+      "scored": 825,
+      "right": 824,
+      "share_right": 0.9988,
+      "stale": 0
+    },
+    "email_consent": {
+      "scored": 1052,
+      "right": 993,
+      "share_right": 0.9439,
+      "stale": 0,
+      "wrong_yes_emailed_without_consent": 21,
+      "wrong_no_over_cautious": 38
+    },
+    "job_title": {
+      "scored": 809,
+      "right": 732,
+      "share_right": 0.9048,
+      "stale": 77
+    }
+  },
+  "alternative": {
+    "legal_name": {
+      "scored": 258,
+      "right": 257,
+      "share_right": 0.9961,
+      "stale": 1
+    },
+    "registration_no": {
+      "scored": 182,
+      "right": 144,
+      "share_right": 0.7912,
+      "stale": 38
+    },
+    "phone": {
+      "scored": 243,
+      "right": 243,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "website_domain": {
+      "scored": 172,
+      "right": 172,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "industry": {
+      "scored": 153,
+      "right": 153,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "full_name": {
+      "scored": 1052,
+      "right": 770,
+      "share_right": 0.7319,
+      "stale": 0
+    },
+    "email": {
+      "scored": 1049,
+      "right": 1032,
+      "share_right": 0.9838,
+      "stale": 0
+    },
+    "mobile": {
+      "scored": 825,
+      "right": 824,
+      "share_right": 0.9988,
+      "stale": 0
+    },
+    "email_consent": {
+      "scored": 1052,
+      "right": 993,
+      "share_right": 0.9439,
+      "stale": 0,
+      "wrong_yes_emailed_without_consent": 21,
+      "wrong_no_over_cautious": 38
+    },
+    "job_title": {
+      "scored": 809,
+      "right": 736,
+      "share_right": 0.9098,
+      "stale": 73
+    }
+  },
+  "chosen": {
+    "legal_name": {
+      "scored": 258,
+      "right": 257,
+      "share_right": 0.9961,
+      "stale": 1
+    },
+    "registration_no": {
+      "scored": 182,
+      "right": 144,
+      "share_right": 0.7912,
+      "stale": 38
+    },
+    "phone": {
+      "scored": 243,
+      "right": 243,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "website_domain": {
+      "scored": 172,
+      "right": 172,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "industry": {
+      "scored": 153,
+      "right": 153,
+      "share_right": 1.0,
+      "stale": 0
+    },
+    "full_name": {
+      "scored": 1052,
+      "right": 770,
+      "share_right": 0.7319,
+      "stale": 0
+    },
+    "email": {
+      "scored": 1049,
+      "right": 1032,
+      "share_right": 0.9838,
+      "stale": 0
+    },
+    "mobile": {
+      "scored": 825,
+      "right": 824,
+      "share_right": 0.9988,
+      "stale": 0
+    },
+    "email_consent": {
+      "scored": 1052,
+      "right": 993,
+      "share_right": 0.9439,
+      "stale": 0,
+      "wrong_yes_emailed_without_consent": 21,
+      "wrong_no_over_cautious": 38
+    },
+    "job_title": {
+      "scored": 809,
+      "right": 736,
+      "share_right": 0.9098,
+      "stale": 73
+    }
+  },
+  "chosen_rules": {
+    "legal_name": "alternative",
+    "registration_no": "alternative",
+    "email": "alternative",
+    "job_title": "alternative"
+  },
+  "steward_queue": {
+    "renamed_companies": 8,
+    "renamed_in_queue": 8,
+    "legal_name_rows_in_queue": 8
+  }
+}

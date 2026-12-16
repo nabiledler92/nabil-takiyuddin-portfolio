@@ -1,0 +1,19 @@
+{
+  "companies_with_golden_id": 258,
+  "companies_without_golden_id": 69,
+  "contacts_with_golden_id": 1052,
+  "contacts_without_golden_id": 77,
+  "employer_links": {
+    "wanted": 839,
+    "in_hubspot": 1363,
+    "wanted_and_present": 839,
+    "extra_not_from_sync": 524,
+    "primary_on_golden_employer": 839,
+    "primary_elsewhere": 132
+  },
+  "contacts_linked_to_a_company_without_golden_link": 524,
+  "parent_link_labels_seen_from_child": {
+    "450": null,
+    "14": "Parent Company"
+  }
+}

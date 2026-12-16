@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Messy exports written by the phase 1 generator. Read as text so ids keep leading zeros.
+    meta:
+      external_location: "read_csv('data/raw/{name}.csv', header = true, all_varchar = true)"
+    tables:
+      - name: crm_accounts
+        description: Salesforce-style accounts.
+      - name: crm_contacts
+        description: Salesforce-style contacts.
+      - name: erp_customers
+        description: SAP-style sold-to and bill-to customers.
+      - name: mkt_contacts
+        description: HubSpot-style marketing contacts from form fills.

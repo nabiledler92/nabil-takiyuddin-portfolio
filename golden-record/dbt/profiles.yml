@@ -1,0 +1,9 @@
+# Run dbt from the golden-record/ folder (make stage does this), so the
+# relative paths below point at golden-record/data/.
+golden_record:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GOLDEN_DB', 'data/golden.duckdb') }}"
+      threads: 4

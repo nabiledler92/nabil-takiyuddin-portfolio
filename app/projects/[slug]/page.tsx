@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
+import { GoldenRecordArchitecture } from "@/components/diagrams/GoldenRecordArchitecture";
 import { JsonLd } from "@/components/JsonLd";
 import { articlesForCaseStudy } from "@/content/articles";
 import { profile } from "@/content/profile";
@@ -13,8 +14,11 @@ import { trackAttrs } from "@/lib/track";
 
 type Props = { params: Promise<{ slug: string }> };
 
+const DIAGRAMS = { "golden-record": GoldenRecordArchitecture } as const;
+
 /** Groups a case study's external link for analytics: source_code, streamlit or live_app. */
 function linkType(href: string) {
+  if (href.startsWith("/")) return "article";
   if (href.includes("github.com")) return "source_code";
   if (href.includes("streamlit.app")) return "streamlit";
   if (href.includes("kumo.nabil-takiyuddin.dev")) return "mockup";
@@ -97,7 +101,9 @@ export default async function CaseStudyPage({ params }: Props) {
     ...(cs.demo ? [{ id: "demo", label: "Live demo" }] : []),
     { id: "tools", label: "Tools" },
     { id: "team", label: "Role & team" },
+    ...(cs.faq?.length ? [{ id: "faq", label: "FAQ" }] : []),
   ];
+  const Diagram = cs.diagram ? DIAGRAMS[cs.diagram] : null;
   /** Section number for the HUD label, e.g. "04 · Tools", following the TOC order. */
   const sectionIndex = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStart(2, "0");
 
@@ -296,6 +302,11 @@ export default async function CaseStudyPage({ params }: Props) {
             </Block>
 
             <Block id="approach" index={`${sectionIndex("approach")} · Approach`} title="The approach">
+              {Diagram ? (
+                <div className="mb-6">
+                  <Diagram />
+                </div>
+              ) : null}
               <ol className="grid gap-4 sm:grid-cols-2">
                 {cs.approach.map((a, i) => (
                   <li key={a.title} className="panel panel-hover p-5 sm:p-6">
@@ -406,6 +417,19 @@ export default async function CaseStudyPage({ params }: Props) {
                 </ul>
               ) : null}
             </Block>
+
+            {cs.faq?.length ? (
+              <Block id="faq" index={`${sectionIndex("faq")} · FAQ`} title="Questions people ask">
+                <dl className="max-w-3xl space-y-6">
+                  {cs.faq.map((f) => (
+                    <div key={f.q} className="panel p-5 sm:p-6">
+                      <dt className="text-lg font-semibold tracking-tight text-ink">{f.q}</dt>
+                      <dd className="mt-2 text-base leading-relaxed text-pretty text-soft">{f.a}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Block>
+            ) : null}
           </div>
         </div>
 

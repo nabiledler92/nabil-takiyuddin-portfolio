@@ -1,0 +1,71 @@
+{
+  "track": "a",
+  "ultimate_parent": {
+    "all": {
+      "companies": 258,
+      "correct": 119,
+      "accuracy": 0.4612,
+      "unanswered": 5
+    },
+    "visible": {
+      "companies": 119,
+      "correct": 119,
+      "accuracy": 1.0,
+      "unanswered": 0
+    },
+    "not_visible": {
+      "companies": 139,
+      "correct": 0,
+      "accuracy": 0.0,
+      "unanswered": 5
+    }
+  },
+  "households": {
+    "against_all_pairs": {
+      "precision": 0.9636,
+      "recall": 0.2849,
+      "true_positives": 53,
+      "false_positives": 2,
+      "false_negatives": 133
+    },
+    "against_visible_pairs": {
+      "precision": 0.9636,
+      "recall": 1.0,
+      "true_positives": 53,
+      "false_positives": 2,
+      "false_negatives": 0
+    },
+    "pairs_with_moved_people": 2
+  },
+  "rule_breaks": {
+    "by_type": {
+      "bad_phone": {
+        "planted": 12,
+        "caught": 12
+      },
+      "contact_without_company": {
+        "planted": 10,
+        "caught": 10
+      },
+      "invalid_email": {
+        "planted": 12,
+        "caught": 12
+      },
+      "self_parent": {
+        "planted": 4,
+        "caught": 4
+      }
+    },
+    "planted": 38,
+    "caught": 38,
+    "share_caught": 1.0,
+    "false_alarms": 0
+  },
+  "key_accounts": {
+    "precision": 1.0,
+    "recall": 0.2222,
+    "true_positives": 8,
+    "false_positives": 0,
+    "false_negatives": 28
+  }
+}

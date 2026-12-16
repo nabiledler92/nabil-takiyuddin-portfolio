@@ -1,0 +1,24 @@
+{
+  "a": {
+    "1 Concept coverage": "9/9 covered; 7 extra terms (2 refinement, 5 derived fact)",
+    "2 Relationship coverage": "7/7 covered, 0 partial, 0 missing",
+    "3 Ultimate parent accuracy": "119/258 (46.1%), 5 unanswered; visible links 100.0%",
+    "4 Household accuracy": "precision 96.4%, recall 28.5%; recall on visible pairs 100.0%",
+    "5 Rule breaks caught": "38/38, 0 false alarms",
+    "Key accounts (extra)": "precision 100.0%, recall 22.2%",
+    "6 Questions answered": "18/51 right vs truth (6/17 every run); 48/51 vs what the data supports (16/17 every run); median 0.03 s",
+    "7 Build effort": "Not logged in hours. Hand-written: 3 ontology files (classes, 4 SHACL rules, 7 SHACL shapes), the graph builder and 17 SPARQL queries.",
+    "8 Running needs": "Local only: Python (rdflib, pySHACL, Owlready2), Java for the optional HermiT check. Nothing leaves the machine. No cost."
+  },
+  "b": {
+    "1 Concept coverage": "3/9 covered; 7 extra terms (1 wrong, 4 link as term, 2 derived fact)",
+    "2 Relationship coverage": "1/7 covered, 4 partial, 2 missing",
+    "3 Ultimate parent accuracy": "119/258 (46.1%), 0 unanswered; visible links 100.0%",
+    "4 Household accuracy": "precision 96.4%, recall 28.5%; recall on visible pairs 100.0%",
+    "5 Rule breaks caught": "38/38, 0 false alarms",
+    "Key accounts (extra)": "precision 100.0%, recall 22.2%",
+    "6 Questions answered": "13/51 right vs truth (2/17 every run); 38/51 vs what the data supports (10/17 every run); median 54.20 s",
+    "7 Build effort": "Not logged in hours. Hand-written: the de-identified load, 9 SQL views and the contact checks; the model itself compiled in 92.5 s.",
+    "8 Running needs": "7 Docker containers, an NVIDIA API key and hosted models. Sampled de-identified values, the questions and embeddings leave the machine. Model cost not measured."
+  }
+}

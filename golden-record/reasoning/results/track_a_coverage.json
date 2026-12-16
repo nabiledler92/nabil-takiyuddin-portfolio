@@ -1,0 +1,22 @@
+{
+  "track": "a",
+  "concepts": {
+    "reference": 9,
+    "covered": 9,
+    "partial": 0,
+    "missing": 0,
+    "share_covered": 1.0
+  },
+  "extra_terms": {
+    "count": 7,
+    "refinement": 2,
+    "derived_fact": 5
+  },
+  "links": {
+    "reference": 7,
+    "covered": 7,
+    "partial": 0,
+    "missing": 0,
+    "share_covered": 1.0
+  }
+}

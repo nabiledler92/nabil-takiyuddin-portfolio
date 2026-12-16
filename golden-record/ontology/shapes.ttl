@@ -1,0 +1,86 @@
+@prefix :     <http://example.org/golden-record/customer#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# SHACL shapes: what valid data looks like. pySHACL reports every node that
+# breaks one. Source-record shapes catch the rule breaks planted in the raw
+# exports; party shapes check the golden records built from them.
+
+# --- Source records -----------------------------------------------------------------
+
+:EmailShape a sh:NodeShape ;
+    sh:targetClass :SourceRecord ;
+    sh:property [
+        sh:path :rawEmail ;
+        sh:pattern "^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$" ;
+        sh:message "Email is not a valid address." ;
+        sh:name "invalid_email" ;
+    ] .
+
+# Any common way of writing a Klang Valley landline (03 + 8 digits) or a
+# Malaysian mobile (01X + 7 digits, 011 + 8 digits), with or without +60.
+:PhoneShape a sh:NodeShape ;
+    sh:targetClass :SourceRecord ;
+    sh:property [
+        sh:path :rawPhone ;
+        sh:pattern "^(\\+?60|0)[ -]?(3[ -]?\\d{4}[ -]?\\d{4}|1[02-9][ -]?\\d{3}[ -]?\\d{4}|11[ -]?\\d{4}[ -]?\\d{4})$" ;
+        sh:message "Phone is not a Malaysian number." ;
+        sh:name "bad_phone" ;
+    ] .
+
+:CrmContactShape a sh:NodeShape ;
+    sh:targetClass :CrmContact ;
+    sh:property [
+        sh:path :accountRecord ;
+        sh:minCount 1 ;
+        sh:message "CRM contact has no account (company)." ;
+        sh:name "contact_without_company" ;
+    ] .
+
+:CrmAccountShape a sh:NodeShape ;
+    sh:targetClass :CrmAccount ;
+    sh:sparql [
+        sh:message "CRM account is its own parent." ;
+        sh:name "self_parent" ;
+        sh:select """
+            PREFIX : <http://example.org/golden-record/customer#>
+            SELECT $this WHERE { $this :parentRecord $this . }
+        """ ;
+    ] .
+
+# --- Golden records (parties) ---------------------------------------------------------
+
+:PartyShape a sh:NodeShape ;
+    sh:targetClass :Party ;
+    sh:property [
+        sh:path :derivedFrom ;
+        sh:minCount 1 ;
+        sh:class :SourceRecord ;
+        sh:message "Golden record is not derived from any source record." ;
+    ] .
+
+:PersonShape a sh:NodeShape ;
+    sh:targetClass :Person ;
+    sh:property [
+        sh:path :primaryEmail ;
+        sh:maxCount 1 ;
+        sh:pattern "^[a-z0-9._%+-]+@[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,}$" ;
+        sh:message "A person has at most one primary email, and it must be valid." ;
+    ] .
+
+:OrganizationShape a sh:NodeShape ;
+    sh:targetClass :Organization ;
+    sh:property [
+        sh:path :ultimateParent ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An organization has exactly one ultimate parent." ;
+    ] ;
+    sh:sparql [
+        sh:message "Organization is its own ancestor (a loop in the parent links)." ;
+        sh:select """
+            PREFIX : <http://example.org/golden-record/customer#>
+            SELECT $this WHERE { $this :hasAncestor $this . }
+        """ ;
+    ] .

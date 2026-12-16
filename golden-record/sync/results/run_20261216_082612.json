@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-16T00:26:05+00:00",
+  "properties_created": [
+    "companies.golden_id",
+    "companies.golden_registration_no",
+    "companies.golden_key_account",
+    "contacts.golden_id",
+    "contacts.golden_email_consent",
+    "contacts.golden_household_id"
+  ],
+  "companies": {
+    "records": 258,
+    "created": 258,
+    "updated": 0,
+    "unchanged": 0
+  },
+  "contacts": {
+    "records": 1052,
+    "created": 1052,
+    "updated": 0,
+    "unchanged": 0
+  },
+  "emails_dropped": 1,
+  "employer_links": {
+    "wanted": 839,
+    "created": 507,
+    "already_there": 332,
+    "skipped_missing_record": 0
+  },
+  "parent_links": {
+    "wanted": 71,
+    "created": 71,
+    "already_there": 0,
+    "skipped_missing_record": 0
+  },
+  "api_calls": 63,
+  "seconds": 50.7
+}

@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-16T00:26:29+00:00",
+  "properties_created": [],
+  "companies": {
+    "records": 258,
+    "created": 0,
+    "updated": 0,
+    "unchanged": 258
+  },
+  "contacts": {
+    "records": 1052,
+    "created": 0,
+    "updated": 0,
+    "unchanged": 1052
+  },
+  "emails_dropped": 1,
+  "employer_links": {
+    "wanted": 839,
+    "created": 0,
+    "already_there": 839,
+    "skipped_missing_record": 0
+  },
+  "parent_links": {
+    "wanted": 71,
+    "created": 0,
+    "already_there": 71,
+    "skipped_missing_record": 0
+  },
+  "api_calls": 22,
+  "seconds": 11.6
+}

@@ -1,0 +1,492 @@
+version: 0.3.0.dev0
+name: golden_record_ontology
+description: Business concepts of the golden_record semantic model
+ontology:
+- concept: CheckName
+  type: EntityType
+  description: The name of the data quality check that validates the record.
+  identify_by:
+  - source_record
+  - check_name
+  relationships:
+  - name: check_name
+    description: The check_name field identifies the specific data quality validation
+      performed on a contact record, such as invalid_email or bad_phone.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{CheckName} has check name {String}'
+  - name: source_record
+    roles:
+    - concept: SourceRecord
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{CheckName} has {SourceRecord}'
+- concept: CompanyParent
+  type: EntityType
+  description: Represents the hierarchical parent company associated with a CRM account.
+  relationships:
+  - name: parent_company_id
+    description: The parent company identifier uniquely identifies the hierarchical
+      parent organization linked to a CRM account.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{CompanyParent} has parent company id {String}'
+  - name: source_record
+    roles:
+    - concept: SourceRecord
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{CompanyParent} has {SourceRecord}'
+- concept: CompanyUltimateParent
+  type: EntityType
+  relationships:
+  - name: ultimate_parent_id
+    description: The ultimate_parent_id uniquely identifies the top-level organizational
+      account that serves as the root of the account hierarchy.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{CompanyUltimateParent} has ultimate parent id {String}'
+  - name: source_record
+    roles:
+    - concept: SourceRecord
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{CompanyUltimateParent} has {SourceRecord}'
+- concept: GoldenCustomer
+  type: EntityType
+  description: Core customer entity with CRM/ERP/marketing membership flags and interaction
+    counts.
+  identify_by:
+  - customer_id
+  relationships:
+  - name: in_crm
+    description: A boolean flag indicating whether the customer exists in the Customer
+      Relationship Management system.
+    roles:
+    - concept: Boolean
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has in crm {Boolean}'
+  - name: in_marketing
+    description: A boolean flag indicating whether the customer has been included
+      in marketing lists or campaigns.
+    roles:
+    - concept: Boolean
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has in marketing {Boolean}'
+  - name: customer_id
+    description: A unique text identifier drawn from CRM or marketing systems that
+      identifies the customer who placed an order.
+    roles:
+    - concept: String
+    multiplicity: OneToOne
+    verbalizes:
+    - '{GoldenCustomer} is identified by customer id {String}'
+  - name: opened_last_campaign
+    description: A boolean flag indicating whether the customer opened the most recent
+      marketing campaign.
+    roles:
+    - concept: Boolean
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has opened last campaign {Boolean}'
+  - name: customer_type
+    description: A text field indicating whether the record represents an individual
+      person or an organization.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has customer type {String}'
+  - name: customer_name
+    description: The legal business name of the customer entity, such as a company
+      or retail entity.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has customer name {String}'
+  - name: record_count
+    description: A count of the total associated records or interactions linked to
+      the customer.
+    roles:
+    - concept: Integer
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has record count {Integer}'
+  - name: in_erp
+    description: A boolean flag indicating whether the customer is registered in the
+      Enterprise Resource Planning system.
+    roles:
+    - concept: Boolean
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has in erp {Boolean}'
+  - name: marketing_record_count
+    description: A count of marketing-specific records or touches associated with
+      the customer.
+    roles:
+    - concept: Integer
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has marketing record count {Integer}'
+  - name: email_opt_out
+    description: A boolean flag indicating if the customer has opted out of receiving
+      any email communications.
+    roles:
+    - concept: Boolean
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{GoldenCustomer} has email opt out {Boolean}'
+- concept: Household
+  type: EntityType
+  description: A grouping of members sharing a common residence.
+  relationships:
+  - name: address_id
+    description: A unique identifier for a physical address that distinguishes location
+      records and is referenced by household pair records.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{Household} has address id {String}'
+  - name: member_count
+    description: The total number of members associated with a household record, representing
+      the group size or capacity of the family unit.
+    roles:
+    - concept: Integer
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{Household} has member count {Integer}'
+- concept: KeyAccount
+  type: EntityType
+  description: Represents a key account entity in the system.
+  relationships:
+  - name: companies_below
+    description: The count of companies ranked below the current entity in a hierarchical
+      structure, indicating the number of subordinate companies within the key account's
+      organizational hierarchy.
+    roles:
+    - concept: Integer
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{KeyAccount} has companies below {Integer}'
+  - name: source_record
+    roles:
+    - concept: SourceRecord
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{KeyAccount} has {SourceRecord}'
+- concept: PersonEmployer
+  type: EntityType
+  description: Links a person to their employer information.
+  relationships:
+  - name: link_source
+    description: Identifies the origin system or category that created the person-employer
+      link, such as a CRM account or marketing company name.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{PersonEmployer} has link source {String}'
+  - name: company_id
+    roles:
+    - concept: SourceRecord
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{PersonEmployer} has {SourceRecord}'
+  - name: person_id
+    roles:
+    - concept: SourceRecord
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{PersonEmployer} has {SourceRecord}'
+- concept: PersonHome
+  type: EntityType
+  description: Core residential information for a person in the CRM system.
+  relationships:
+  - name: postal_code
+    description: Represents the numeric postal code used for geographic region identification
+      and mailing purposes.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{PersonHome} has postal code {String}'
+  - name: person_id
+    description: Identifies the unique CRM contact record for a person, using text
+      strings with system prefixes.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{PersonHome} has person id {String}'
+  - name: address_id
+    description: Uniquely identifies a physical address record within the system to
+      distinguish individual locations.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{PersonHome} has address id {String}'
+  - name: state
+    description: Specifies the administrative region or territory associated with
+      a person's location, such as a state or federal district.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{PersonHome} has state {String}'
+- concept: RecordRuleBreak
+  type: EntityType
+  description: A validation rule that flagged a data quality issue in a contact record.
+  relationships:
+  - name: record_id
+    description: Identifies the contact record that triggered the data quality issue.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{RecordRuleBreak} has record id {String}'
+  - name: check_name
+    description: Specifies the validation rule name that flagged the data quality
+      issue.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{RecordRuleBreak} has check name {String}'
+- concept: SourceRecord
+  type: EntityType
+  description: Core account and contact metadata from the CRM system.
+  identify_by:
+  - record_id
+  relationships:
+  - name: opened_last_campaign
+    description: A boolean flag indicating whether the contact opened the most recent
+      marketing campaign.
+    roles:
+    - concept: Boolean
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has opened last campaign {Boolean}'
+  - name: source_table
+    description: The specific database table within the source system where the record
+      is stored, such as crm_contacts or erp_customers.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has source table {String}'
+  - name: crm_parent_row_id
+    description: The parent account identifier linking a subsidiary or related record
+      to its primary parent in the CRM hierarchy.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has crm parent row id {String}'
+  - name: record_id
+    description: A unique identifier that references the account or contact across
+      parent, ultimate parent, and check tables in the CRM system.
+    roles:
+    - concept: String
+    multiplicity: OneToOne
+    verbalizes:
+    - '{SourceRecord} is identified by record id {String}'
+  - name: erp_account_group
+    description: The classification of the account relationship in the ERP system,
+      such as sold_to or bill_to.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has erp account group {String}'
+  - name: last_form
+    description: The last form or channel through which the contact interacted, such
+      as Webinar sign-up, Trade show scan, Contact us, Newsletter, or Brochure download.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has last form {String}'
+  - name: crm_account_row_id
+    description: A unique row identifier for the account within the CRM database,
+      distinct from the global record_id.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has crm account row id {String}'
+  - name: registration_no
+    description: The official company registration or incorporation number assigned
+      by the regulator.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has registration no {String}'
+  - name: industry
+    description: The primary business sector or economic activity classification of
+      the entity, such as Healthcare or Manufacturing.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has industry {String}'
+  - name: website_domain
+    description: The public-facing web domain associated with the company's online
+      presence.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has website domain {String}'
+  - name: erp_sold_to_row_id
+    description: The unique identifier for the sold-to party within the ERP financial
+      system.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has erp sold to row id {String}'
+  - name: created_at
+    description: The date when the contact record was originally created in the system,
+      formatted as YYYY-MM-DD.
+    roles:
+    - concept: Date
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has created at {Date}'
+  - name: company_suffix
+    description: The corporate suffix, such as SDN BHD or BHD, appended to the company
+      name.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has company suffix {String}'
+  - name: postcode
+    description: The postal code associated with the contact's address, represented
+      by numeric values such as 63000, 48000, 43300, 43000, and 68000.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has postcode {String}'
+  - name: address_kind
+    description: A categorization of the address purpose, such as business operations,
+      billing correspondence, or personal residence.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has address kind {String}'
+  - name: address_id
+    description: A unique identifier for a physical or mailing address record associated
+      with a customer or contact.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has address id {String}'
+  - name: state
+    description: The state or federal territory of the contact, with sample values
+      including Selangor and WP Kuala Lumpur.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has state {String}'
+  - name: party_type
+    description: Indicates whether the entity is an individual person or a corporate
+      organization.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has party type {String}'
+  - name: city
+    description: The city where the contact is located, identified by names such as
+      Klang, Petaling Jaya, Cyberjaya, Rawang, and Seri Kembangan.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has city {String}'
+  - name: job_title
+    description: The professional role or designation held by an individual within
+      their organization.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has job title {String}'
+  - name: company_name
+    description: The full legal trading name of the organization as stored in the
+      CRM system.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has company name {String}'
+  - name: source_system
+    description: The originating business system, such as CRM, ERP, or Marketing,
+      that generated the record.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has source system {String}'
+  - name: source_row_id
+    description: A unique row identifier from the source system used to track individual
+      records across integrations, formatted as a 16-character alphanumeric string.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has source row id {String}'
+  - name: updated_at
+    description: The date when the contact record was last updated, formatted as YYYY-MM-DD.
+    roles:
+    - concept: Date
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has updated at {Date}'
+  - name: company_name_core
+    description: The standardized uppercase version of the company name used for matching
+      and deduplication across records.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has company name core {String}'
+  - name: email_consent
+    description: A boolean flag indicating whether the contact has given consent to
+      receive email communications, shown as True or False.
+    roles:
+    - concept: Boolean
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has email consent {Boolean}'
+  - name: employer_name_core
+    description: The standardized employer name associated with a contact or user
+      record.
+    roles:
+    - concept: String
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has employer name core {String}'
+  - name: golden_customer
+    roles:
+    - concept: GoldenCustomer
+    multiplicity: ManyToOne
+    verbalizes:
+    - '{SourceRecord} has {GoldenCustomer}'

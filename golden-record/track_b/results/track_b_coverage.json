@@ -1,0 +1,23 @@
+{
+  "track": "b",
+  "concepts": {
+    "reference": 9,
+    "covered": 3,
+    "partial": 0,
+    "missing": 6,
+    "share_covered": 0.3333
+  },
+  "extra_terms": {
+    "count": 7,
+    "wrong": 1,
+    "link_as_term": 4,
+    "derived_fact": 2
+  },
+  "links": {
+    "reference": 7,
+    "covered": 1,
+    "partial": 4,
+    "missing": 2,
+    "share_covered": 0.1429
+  }
+}
