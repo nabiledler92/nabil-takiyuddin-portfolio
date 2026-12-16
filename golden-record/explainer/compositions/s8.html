@@ -1,0 +1,60 @@
+<!-- Scene 8 (74.24 to 86.00): the results.
+     Voice: "The result:" 0-1.1 | "duplicates down from a third to one percent," -4.2 | "twice as many people
+     linked to their company," -6.6 | "and half as many people emailed without consent." -9.6 |
+     "One customer, one record." -11.5
+     Numbers from docs/metrics.md. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .s8-hdr {
+      position: absolute; left: 150px; top: 110px;
+      font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.18em; color: var(--cyan);
+    }
+    #s8-tiles { position: absolute; left: 150px; top: 190px; width: 1620px; height: 640px; }
+    .s8-tile {
+      position: absolute; width: 790px; height: 300px; padding: 36px 44px; border-radius: 18px;
+      background: var(--panel); border: 2px solid var(--line-strong);
+    }
+    #s8-t1 { left: 0; top: 0; } #s8-t2 { left: 830px; top: 0; } #s8-t3 { left: 0; top: 340px; } #s8-t4 { left: 830px; top: 340px; }
+    .s8-big { font-size: 96px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; color: var(--ink); }
+    .s8-big em { font-style: normal; color: var(--teal); }
+    .s8-big s { text-decoration: none; color: var(--muted); }
+    .s8-cap { margin-top: 18px; font-size: 30px; color: var(--soft); }
+    #s8-close {
+      position: absolute; left: 0; right: 0; top: 880px; text-align: center;
+      font-size: 64px; font-weight: 900; letter-spacing: -0.02em; color: var(--ink);
+    }
+    #s8-url {
+      position: absolute; left: 0; right: 0; top: 975px; text-align: center;
+      font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.16em; color: var(--cyan);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s8" data-width="1920" data-height="1080">
+    <p class="s8-hdr">THE RESULT · SCORED AGAINST THE TRUTH SET</p>
+    <div id="s8-tiles">
+      <div id="s8-t1" class="s8-tile"><p class="s8-big"><s>33%</s> → <em>1%</em></p><p class="s8-cap">duplicate records</p></div>
+      <div id="s8-t2" class="s8-tile"><p class="s8-big"><s>42%</s> → <em>80%</em></p><p class="s8-cap">people linked to their company</p></div>
+      <div id="s8-t3" class="s8-tile"><p class="s8-big"><s>43</s> → <em>21</em></p><p class="s8-cap">people emailed without consent</p></div>
+      <div id="s8-t4" class="s8-tile"><p class="s8-big"><em>0</em></p><p class="s8-cap">changes when the sync runs again</p></div>
+    </div>
+    <p id="s8-close">One customer. One record.</p>
+    <p id="s8-url">NABIL-TAKIYUDDIN.DEV</p>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s8-hdr", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.1);
+    const tile = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, at);
+    tile("#s8-t1", 1.2);   // "duplicates down from a third to one percent"
+    tile("#s8-t2", 4.3);   // "twice as many people linked to their company"
+    tile("#s8-t3", 6.7);   // "half as many people emailed without consent"
+    tile("#s8-t4", 8.6);
+    // "One customer, one record."
+    // Held at least 2 s before the end (the closing-line floor).
+    tl.fromTo("#s8-close", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.3);
+    tl.fromTo("#s8-url", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 9.4);
+
+    window.__timelines["s8"] = tl;
+  </script>
+</template>

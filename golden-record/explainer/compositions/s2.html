@@ -1,0 +1,84 @@
+<!-- Scene 2 (7.98 to 20.76): the mess, in numbers.
+     Voice: "Across the three systems there are nearly two thousand records for thirteen hundred
+     real customers." 0-6.0 | "A third are duplicates, so nobody can answer a simple question:" -10.2 |
+     "how much does Acme Group spend with us?" -12.6 -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s2-grid {
+      position: absolute; left: 150px; top: 170px; width: 900px; height: 560px;
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 12px;
+    }
+    .s2-row {
+      height: 42px; border-radius: 6px; background: var(--panel); border: 2px solid var(--line-strong);
+    }
+    .s2-row.dup { background: rgba(255, 142, 142, 0.0); }
+    .s2-stat { position: absolute; left: 1150px; width: 620px; }
+    #s2-stat-rows { top: 190px; }
+    #s2-stat-real { top: 370px; }
+    #s2-stat-dups { top: 550px; }
+    .s2-num { font-size: 104px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; color: var(--ink); }
+    .s2-cap { margin-top: 10px; font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.08em; color: var(--muted); }
+    #s2-stat-dups .s2-num { color: var(--red); }
+    #s2-question {
+      position: absolute; left: 150px; right: 150px; top: 800px; padding: 34px 44px;
+      border: 2px solid var(--cyan); border-radius: 16px; background: rgba(79, 227, 255, 0.07);
+      font-size: 58px; font-weight: 700; color: var(--ink); text-align: center;
+    }
+    #s2-question b { color: var(--cyan); }
+  </style>
+
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <!-- 100 record chips; every third is a duplicate (1,942 rows, 643 of them extra copies). -->
+    <div id="s2-grid">
+      <i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i>
+      <i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i>
+      <i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i>
+      <i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i>
+      <i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i>
+      <i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i>
+      <i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i>
+      <i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i>
+      <i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i>
+      <i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i><i class="s2-row"></i><i class="s2-row dup"></i><i class="s2-row"></i>
+    </div>
+
+    <div id="s2-stat-rows" class="s2-stat"><p id="s2-num-rows" class="s2-num">1,942</p><p class="s2-cap">RECORDS ACROSS 3 SYSTEMS</p></div>
+    <div id="s2-stat-real" class="s2-stat"><p id="s2-num-real" class="s2-num">1,299</p><p class="s2-cap">REAL CUSTOMERS</p></div>
+    <div id="s2-stat-dups" class="s2-stat"><p class="s2-num">33%</p><p class="s2-cap">DUPLICATES</p></div>
+
+    <p id="s2-question">How much does <b>Acme Group</b> spend with us?</p>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const fmt = (n) => Math.round(n).toLocaleString("en-US");
+    const counter = (sel, to, at, dur) => {
+      const o = { v: 0 };
+      tl.fromTo(o, { v: 0 }, { v: to, duration: dur, ease: "power2.out",
+        onUpdate: () => { document.querySelector(sel).textContent = fmt(o.v); } }, at);
+    };
+
+    // The records pile up, row by row.
+    tl.fromTo("#s2-grid .s2-row", { opacity: 0, scale: 0.6 },
+      { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out", stagger: { each: 0.018, from: "start" } }, 0.2);
+
+    tl.fromTo("#s2-stat-rows", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 1.6);
+    counter("#s2-num-rows", 1942, 1.6, 1.6);
+    tl.fromTo("#s2-stat-real", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 4.0);
+    counter("#s2-num-real", 1299, 4.0, 1.4);
+
+    // "A third are duplicates": every third chip turns red.
+    tl.fromTo("#s2-stat-dups", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 6.3);
+    tl.fromTo("#s2-grid .dup", { backgroundColor: "rgba(255,142,142,0)", borderColor: "rgba(125,211,252,0.36)" },
+      { backgroundColor: "rgba(255,142,142,0.35)", borderColor: "#ff8e8e", duration: 0.25, stagger: 0.012 }, 6.4);
+
+    // "so nobody can answer a simple question": the clean chips fade back so the duplicates stand out.
+    tl.fromTo("#s2-grid .s2-row:not(.dup)", { opacity: 1 }, { opacity: 0.45, duration: 0.6, stagger: 0.006 }, 8.2);
+
+    tl.fromTo("#s2-question", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 10.2);
+    tl.fromTo("#s2-grid", { opacity: 1 }, { opacity: 0.35, duration: 0.5 }, 10.2);
+
+    window.__timelines["s2"] = tl;
+  </script>
+</template>

@@ -1,0 +1,61 @@
+{
+  "audio_seconds": 86.0,
+  "scenes": [
+    {
+      "scene": 1,
+      "start": 0.0,
+      "end": 7.98,
+      "seconds": 7.98,
+      "first_words": "One customer. Three systems. Three diffe"
+    },
+    {
+      "scene": 2,
+      "start": 7.98,
+      "end": 20.76,
+      "seconds": 12.78,
+      "first_words": "Across the three systems there are nearl"
+    },
+    {
+      "scene": 3,
+      "start": 20.76,
+      "end": 33.07,
+      "seconds": 12.31,
+      "first_words": "Step one: clean the data, then match it."
+    },
+    {
+      "scene": 4,
+      "start": 33.07,
+      "end": 46.84,
+      "seconds": 13.77,
+      "first_words": "Step two: reason over it. An ontology de"
+    },
+    {
+      "scene": 5,
+      "start": 46.84,
+      "end": 58.38,
+      "seconds": 11.54,
+      "first_words": "Step three: build one golden record. Eve"
+    },
+    {
+      "scene": 6,
+      "start": 58.38,
+      "end": 64.34,
+      "seconds": 5.96,
+      "first_words": "Step four: send it back to the CRM. Run "
+    },
+    {
+      "scene": 7,
+      "start": 64.34,
+      "end": 74.24,
+      "seconds": 9.9,
+      "first_words": "I also compared a hand-built ontology wi"
+    },
+    {
+      "scene": 8,
+      "start": 74.24,
+      "end": 86.0,
+      "seconds": 11.76,
+      "first_words": "The result: duplicates down from a third"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<!-- Scene 7 (64.34 to 74.24): two ontologies compared on the same data.
+     Voice: "I also compared a hand-built ontology with an AI-generated one on the same data." 0-5.6 |
+     "They tied on the rules, and the hand-built one answered more questions correctly." -9.7
+     Numbers from docs/scorecard.md: both tracks 119/258 parents, 38/38 rule breaks; answers 18/51 vs 13/51. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .s7-hdr {
+      position: absolute; left: 150px; top: 110px;
+      font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.18em; color: var(--cyan);
+    }
+    .s7-col { position: absolute; top: 200px; width: 760px; height: 150px; padding: 26px 34px; border-radius: 16px; background: var(--panel); }
+    #s7-a { left: 150px; border: 3px solid var(--teal); }
+    #s7-b { left: 1010px; border: 3px solid var(--violet); }
+    .s7-col p { font-size: 40px; font-weight: 900; color: var(--ink); }
+    .s7-col span { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.08em; }
+    #s7-a span { color: var(--teal); }
+    #s7-b span { color: var(--violet); }
+    .s7-rowlabel { position: absolute; left: 150px; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.08em; color: var(--muted); }
+    #s7-rl1 { top: 404px; } #s7-rl2 { top: 644px; }
+    #s7-tie {
+      position: absolute; left: 150px; top: 460px; width: 1620px; height: 130px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center; gap: 40px;
+      border: 2px solid var(--line-strong); background: rgba(125, 211, 252, 0.05);
+    }
+    #s7-tie b { font-size: 60px; font-weight: 900; color: var(--ink); }
+    #s7-tie i { font-style: normal; font-family: var(--font-mono); font-size: 30px; color: var(--soft); }
+    .s7-bar { position: absolute; left: 150px; height: 84px; width: 1620px; }
+    #s7-bar-a { top: 700px; } #s7-bar-b { top: 810px; }
+    .s7-track { position: absolute; left: 0; top: 0; width: 1260px; height: 84px; border-radius: 12px; background: rgba(125, 211, 252, 0.08); overflow: hidden; }
+    .s7-fill { height: 100%; border-radius: 12px; transform-origin: left center; }
+    #s7-bar-a .s7-fill { width: 35.3%; background: var(--teal); }
+    #s7-bar-b .s7-fill { width: 25.5%; background: var(--violet); }
+    .s7-val { position: absolute; left: 1300px; top: 14px; font-size: 46px; font-weight: 900; }
+    #s7-bar-a .s7-val { color: var(--teal); }
+    #s7-bar-b .s7-val { color: var(--violet); }
+    .s7-val small { font-size: 30px; font-weight: 400; color: var(--muted); margin-left: 10px; }
+  </style>
+
+  <div id="root" data-composition-id="s7" data-width="1920" data-height="1080">
+    <p class="s7-hdr">SAME DATA · TWO ONTOLOGIES</p>
+    <div id="s7-a" class="s7-col"><p>Hand-built</p><span>OWL + SHACL RULES</span></div>
+    <div id="s7-b" class="s7-col"><p>AI-generated</p><span>NVIDIA AUTO ONTOLOGY</span></div>
+
+    <p id="s7-rl1" class="s7-rowlabel">RULES · PARENT COMPANIES, HOUSEHOLDS, RULE BREAKS</p>
+    <div id="s7-tie"><b>Tie</b><i>same answers on the same links</i></div>
+
+    <p id="s7-rl2" class="s7-rowlabel">QUESTIONS ANSWERED RIGHT · 17 QUESTIONS × 3 RUNS</p>
+    <div id="s7-bar-a" class="s7-bar"><div class="s7-track"><div class="s7-fill"></div></div><p class="s7-val">18<small>of 51</small></p></div>
+    <div id="s7-bar-b" class="s7-bar"><div class="s7-track"><div class="s7-fill"></div></div><p class="s7-val">13<small>of 51</small></p></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s7-hdr", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.1);
+    // "a hand-built ontology with an AI-generated one".
+    tl.fromTo("#s7-a", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 1.2);
+    tl.fromTo("#s7-b", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.8);
+    // "They tied on the rules".
+    tl.fromTo("#s7-rl1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.7);
+    tl.fromTo("#s7-tie", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, 5.9);
+    // "and the hand-built one answered more questions correctly".
+    tl.fromTo("#s7-rl2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 7.2);
+    tl.fromTo(".s7-fill", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power2.out", stagger: 0.2 }, 7.4);
+    tl.fromTo(".s7-val", { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.2 }, 8.0);
+
+    window.__timelines["s7"] = tl;
+  </script>
+</template>

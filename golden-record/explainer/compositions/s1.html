@@ -1,0 +1,100 @@
+<!-- Scene 1 (0.00 to 7.98): one customer, three systems, three spellings.
+     Voice: "One customer." 0-1.0 | "Three systems." -2.3 | "Three different spellings." -4.1 |
+     "Sales, finance and marketing each think they know Acme." -7.7
+     The kicker is on screen from frame 0: it is the thumbnail. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #s1-kicker {
+      position: absolute; left: 0; right: 0; top: 170px; text-align: center;
+      font-family: var(--font-mono); font-size: 40px; letter-spacing: 0.22em; color: var(--cyan);
+    }
+    .s1-win {
+      position: absolute; top: 330px; width: 500px; height: 300px;
+      background: var(--panel); border: 2px solid var(--line-strong); border-radius: 14px; overflow: hidden;
+    }
+    #s1-crm { left: 150px; }
+    #s1-erp { left: 710px; }
+    #s1-mkt { left: 1270px; }
+    .s1-bar {
+      height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 22px;
+      border-bottom: 2px solid var(--line); font-family: var(--font-mono); font-size: 28px; color: var(--soft);
+    }
+    .s1-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--line-strong); }
+    .s1-sys { margin-left: 12px; letter-spacing: 0.12em; }
+    .s1-label {
+      margin: 40px 34px 0; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.1em; color: var(--dim);
+    }
+    .s1-name {
+      margin: 16px 34px 0; padding: 14px 18px; border-radius: 10px; border: 2px solid transparent;
+      font-family: var(--font-mono); font-size: 38px; font-weight: 700; color: var(--ink);
+    }
+    .s1-team {
+      position: absolute; top: 668px; width: 500px; text-align: center;
+      font-size: 40px; font-weight: 700; color: var(--ink);
+    }
+    .s1-team span { display: block; margin-top: 8px; font-size: 30px; font-weight: 400; color: var(--muted); }
+    #s1-team-crm { left: 150px; }
+    #s1-team-erp { left: 710px; }
+    #s1-team-mkt { left: 1270px; }
+    .s1-neq {
+      position: absolute; top: 430px; width: 60px; text-align: center;
+      font-size: 64px; font-weight: 700; color: var(--red);
+    }
+    #s1-neq-a { left: 650px; }
+    #s1-neq-b { left: 1210px; }
+  </style>
+
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <p id="s1-kicker">ONE CUSTOMER · THREE SYSTEMS</p>
+
+    <div id="s1-crm" class="s1-win">
+      <div class="s1-bar"><i class="s1-dot"></i><i class="s1-dot"></i><i class="s1-dot"></i><b class="s1-sys">CRM</b></div>
+      <p class="s1-label">ACCOUNT NAME</p>
+      <p id="s1-name-crm" class="s1-name">Acme Sdn. Bhd.</p>
+    </div>
+    <div id="s1-erp" class="s1-win">
+      <div class="s1-bar"><i class="s1-dot"></i><i class="s1-dot"></i><i class="s1-dot"></i><b class="s1-sys">ERP</b></div>
+      <p class="s1-label">BILL-TO CUSTOMER</p>
+      <p id="s1-name-erp" class="s1-name">ACME SDN. BHD.</p>
+    </div>
+    <div id="s1-mkt" class="s1-win">
+      <div class="s1-bar"><i class="s1-dot"></i><i class="s1-dot"></i><i class="s1-dot"></i><b class="s1-sys">MARKETING</b></div>
+      <p class="s1-label">TYPED IN A FORM</p>
+      <p id="s1-name-mkt" class="s1-name">acme</p>
+    </div>
+
+    <p id="s1-neq-a" class="s1-neq">≠</p>
+    <p id="s1-neq-b" class="s1-neq">≠</p>
+
+    <p id="s1-team-crm" class="s1-team">Sales<span>"I know Acme."</span></p>
+    <p id="s1-team-erp" class="s1-team">Finance<span>"I know Acme."</span></p>
+    <p id="s1-team-mkt" class="s1-team">Marketing<span>"I know Acme."</span></p>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const rise = (sel, at, y = 30) =>
+      tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, at);
+
+    // The kicker is static (visible from frame 0); a slow drift keeps it alive.
+    tl.fromTo("#s1-kicker", { scale: 1 }, { scale: 1.04, duration: 7.5, ease: "none" }, 0);
+    rise("#s1-crm", 1.0);
+    rise("#s1-erp", 1.25);
+    rise("#s1-mkt", 1.5);
+
+    // "Three different spellings": each name lights up in turn.
+    [["#s1-name-crm", 2.4], ["#s1-name-erp", 3.0], ["#s1-name-mkt", 3.6]].forEach(([sel, at]) => {
+      tl.fromTo(sel, { borderColor: "rgba(79,227,255,0)", backgroundColor: "rgba(79,227,255,0)" },
+        { borderColor: "#4fe3ff", backgroundColor: "rgba(79,227,255,0.10)", duration: 0.3, ease: "power2.out" }, at);
+    });
+    tl.fromTo(["#s1-neq-a", "#s1-neq-b"], { opacity: 0, scale: 0.6 },
+      { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)", stagger: 0.2 }, 3.9);
+
+    rise("#s1-team-crm", 4.4, 20);
+    rise("#s1-team-erp", 4.9, 20);
+    rise("#s1-team-mkt", 5.4, 20);
+
+    window.__timelines["s1"] = tl;
+  </script>
+</template>

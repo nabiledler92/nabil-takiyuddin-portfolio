@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* The portfolio site's dark palette (app/globals.css). */
+      :root {
+        --ground: #070f1c;
+        --panel: #0b1628;
+        --ink: #e8f1ff;
+        --soft: #b4c4dc;
+        --muted: #94a7c4;
+        --dim: #7488a8;
+        --cyan: #4fe3ff;
+        --teal: #2ee6c5;
+        --violet: #a394ff;
+        --red: #ff8e8e;
+        --amber: #ffc46b;
+        --line: rgba(125, 211, 252, 0.16);
+        --line-strong: rgba(125, 211, 252, 0.36);
+        --font-display: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+        color: var(--ink);
+      }
+      /* A faint HUD grid under every scene. */
+      #backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: var(--ground);
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 96px 96px;
+        background-position: -1px -1px;
+        opacity: 0.55;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Scene slots come from docs/explainer/scenes.json (the voiceover's paragraph breaks, take 1). -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="86"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="backdrop" class="clip" data-start="0" data-duration="86" data-track-index="0"></div>
+
+      <div id="s1" data-composition-id="s1" data-composition-src="compositions/s1.html" data-start="0" data-duration="7.98" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s2" data-composition-id="s2" data-composition-src="compositions/s2.html" data-start="7.98" data-duration="12.78" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s3" data-composition-id="s3" data-composition-src="compositions/s3.html" data-start="20.76" data-duration="12.31" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s4" data-composition-id="s4" data-composition-src="compositions/s4.html" data-start="33.07" data-duration="13.77" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s5" data-composition-id="s5" data-composition-src="compositions/s5.html" data-start="46.84" data-duration="11.54" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s6" data-composition-id="s6" data-composition-src="compositions/s6.html" data-start="58.38" data-duration="5.96" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s7" data-composition-id="s7" data-composition-src="compositions/s7.html" data-start="64.34" data-duration="9.9" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s8" data-composition-id="s8" data-composition-src="compositions/s8.html" data-start="74.24" data-duration="11.76" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+
+      <!-- ElevenLabs voiceover (voice "Aabo", eleven_v4, take 1). -->
+      <audio id="voice" class="clip" src="assets/narration.mp3" data-start="0" data-duration="86" data-track-index="2" data-volume="1"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

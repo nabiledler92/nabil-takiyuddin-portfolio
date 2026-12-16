@@ -1,0 +1,73 @@
+<!-- Scene 5 (46.84 to 58.38): step 3, one golden record.
+     Voice: "Step three:" 0-1.3 | "build one golden record." -3.6 | "Every field takes the most trustworthy
+     value," -6.6 | "and keeps a note of where it came from." -8.8 | "When sources disagree, a person
+     checks it." -11.4
+     Values and sources are Acme Sdn Bhd's real field_lineage rows (python -m demo 4). -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .s5-hdr {
+      position: absolute; left: 150px; top: 110px;
+      font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.18em; color: var(--cyan);
+    }
+    #s5-card {
+      position: absolute; left: 260px; top: 200px; width: 1400px; height: 700px; padding: 40px 56px;
+      background: var(--panel); border: 3px solid var(--teal); border-radius: 22px;
+      box-shadow: 0 0 60px rgba(46, 230, 197, 0.12);
+    }
+    #s5-title { font-size: 52px; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); }
+    #s5-title span { margin-left: 18px; font-family: var(--font-mono); font-size: 28px; font-weight: 400; color: var(--teal); letter-spacing: 0.14em; }
+    .s5-field {
+      position: absolute; left: 56px; width: 1288px; height: 96px; border-top: 2px solid var(--line);
+      display: flex; align-items: center;
+    }
+    #s5-f1 { top: 150px; } #s5-f2 { top: 262px; } #s5-f3 { top: 374px; } #s5-f4 { top: 486px; }
+    .s5-key { width: 340px; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.06em; color: var(--muted); }
+    .s5-val { width: 500px; font-family: var(--font-mono); font-size: 36px; font-weight: 700; color: var(--ink); }
+    .s5-src {
+      padding: 8px 16px; border-radius: 8px; border: 2px solid var(--line-strong);
+      font-family: var(--font-mono); font-size: 28px; color: var(--soft); white-space: nowrap;
+    }
+    #s5-conflict {
+      position: absolute; left: 56px; top: 600px; width: 1288px; height: 64px; padding: 0 24px; border-radius: 12px;
+      display: flex; align-items: center; background: rgba(255, 196, 107, 0.10); border: 2px solid var(--amber);
+      font-family: var(--font-mono); font-size: 30px; color: var(--amber);
+    }
+  </style>
+
+  <div id="root" data-composition-id="s5" data-width="1920" data-height="1080">
+    <p class="s5-hdr">STEP 3 · ONE GOLDEN RECORD</p>
+
+    <div id="s5-card">
+      <p id="s5-title">Acme Sdn Bhd<span>GOLDEN RECORD</span></p>
+      <div id="s5-f1" class="s5-field"><p class="s5-key">LEGAL NAME</p><p class="s5-val">Acme Sdn Bhd</p><p class="s5-src">CRM · 2026-02-20</p></div>
+      <div id="s5-f2" class="s5-field"><p class="s5-key">REGISTRATION NO.</p><p class="s5-val">200301011601</p><p class="s5-src">ERP · 2021-10-05</p></div>
+      <div id="s5-f3" class="s5-field"><p class="s5-key">PHONE</p><p class="s5-val">+60 3-1623 5556</p><p class="s5-src">ERP · 2021-10-05</p></div>
+      <div id="s5-f4" class="s5-field"><p class="s5-key">WEBSITE</p><p class="s5-val">acme.com.my</p><p class="s5-src">CRM · 2026-02-20</p></div>
+      <p id="s5-conflict">⚠ Sources disagree → a person checks it</p>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s5-hdr", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.1);
+
+    // "build one golden record".
+    tl.fromTo("#s5-card", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 1.4);
+
+    // "Every field takes the most trustworthy value": fields fill one by one.
+    ["#s5-f1", "#s5-f2", "#s5-f3", "#s5-f4"].forEach((sel, i) => {
+      tl.fromTo(`${sel} .s5-key`, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 3.7 + i * 0.6);
+      tl.fromTo(`${sel} .s5-val`, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 3.8 + i * 0.6);
+    });
+
+    // "and keeps a note of where it came from".
+    tl.fromTo("#s5-card .s5-src", { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out", stagger: 0.25 }, 6.7);
+
+    // "When sources disagree, a person checks it."
+    tl.fromTo("#s5-conflict", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.6);
+    tl.fromTo("#s5-f2 .s5-val", { color: "#e8f1ff" }, { color: "#ffc46b", duration: 0.3 }, 8.7);
+
+    window.__timelines["s5"] = tl;
+  </script>
+</template>

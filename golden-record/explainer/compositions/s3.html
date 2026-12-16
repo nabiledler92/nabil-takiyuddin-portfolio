@@ -1,0 +1,104 @@
+<!-- Scene 3 (20.76 to 33.07): step 1, clean and match.
+     Voice: "Step one:" 0-1.2 | "clean the data, then match it." -3.6 | "A probabilistic model weighs the
+     evidence" -6.3 | "(name, registration number, address)" -9.1 | "and groups the records that belong to
+     the same customer." -12.3
+     Weights are Splink's for the CRM/ERP pair of Acme Sdn Bhd (python -m demo 2). -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .s3-hdr {
+      position: absolute; left: 150px; top: 110px;
+      font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.18em; color: var(--cyan);
+    }
+    .s3-col-label {
+      position: absolute; top: 196px; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.12em; color: var(--dim);
+    }
+    #s3-lbl-raw { left: 150px; }
+    #s3-lbl-clean { left: 1060px; }
+    .s3-row {
+      position: absolute; width: 700px; height: 74px; padding: 0 24px; display: flex; align-items: center; gap: 18px;
+      background: var(--panel); border: 2px solid var(--line-strong); border-radius: 10px;
+      font-family: var(--font-mono); font-size: 28px; color: var(--ink);
+    }
+    .s3-row i { font-style: normal; color: var(--muted); font-size: 28px; width: 80px; }
+    .s3-raw { left: 150px; }
+    .s3-clean { left: 1060px; border-color: rgba(46, 230, 197, 0.55); }
+    .s3-r1 { top: 250px; } .s3-r2 { top: 344px; } .s3-r3 { top: 438px; }
+    #s3-std {
+      position: absolute; left: 900px; top: 236px; width: 110px; height: 290px; border-radius: 12px;
+      border: 2px solid var(--cyan); background: rgba(79, 227, 255, 0.08);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #s3-std p {
+      writing-mode: vertical-rl; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.16em; color: var(--cyan);
+    }
+    #s3-group {
+      position: absolute; left: 1040px; top: 232px; width: 740px; height: 302px; border-radius: 16px;
+      border: 3px solid var(--teal); background: rgba(46, 230, 197, 0.06);
+    }
+    #s3-group-tag {
+      position: absolute; left: 1060px; top: 548px; font-family: var(--font-mono); font-size: 30px; color: var(--teal);
+    }
+    #s3-meter {
+      position: absolute; left: 150px; top: 640px; width: 1620px; height: 300px; padding: 34px 44px;
+      background: var(--panel); border: 2px solid var(--line-strong); border-radius: 16px;
+    }
+    #s3-meter h3 { font-size: 30px; font-weight: 700; color: var(--ink); }
+    #s3-meter h3 span { font-weight: 400; color: var(--muted); }
+    .s3-ev { position: absolute; left: 44px; width: 1530px; height: 44px; }
+    #s3-ev1 { top: 104px; } #s3-ev2 { top: 164px; } #s3-ev3 { top: 224px; }
+    .s3-ev b { position: absolute; left: 0; top: 2px; width: 320px; font-family: var(--font-mono); font-size: 28px; font-weight: 400; color: var(--soft); }
+    .s3-track { position: absolute; left: 340px; top: 10px; width: 1060px; height: 24px; border-radius: 12px; background: rgba(125, 211, 252, 0.10); overflow: hidden; }
+    .s3-fill { width: 100%; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #2ee6c5, #4fe3ff); transform-origin: left center; }
+    .s3-ev em { position: absolute; left: 1410px; top: 2px; font-style: normal; font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--teal); }
+  </style>
+
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <p class="s3-hdr">STEP 1 · CLEAN AND MATCH</p>
+    <p id="s3-lbl-raw" class="s3-col-label">AS EXPORTED</p>
+    <p id="s3-lbl-clean" class="s3-col-label">STANDARDISED</p>
+
+    <div class="s3-row s3-raw s3-r1"><i>CRM</i>Acme Sdn. Bhd.</div>
+    <div class="s3-row s3-raw s3-r2"><i>ERP</i>ACME SDN. BHD.</div>
+    <div class="s3-row s3-raw s3-r3"><i>ERP</i>ACME SDN. BHD. 134803-F</div>
+
+    <div id="s3-std"><p>STANDARDISE</p></div>
+
+    <div id="s3-group"></div>
+    <div class="s3-row s3-clean s3-r1"><i>CRM</i>ACME · SDN BHD</div>
+    <div class="s3-row s3-clean s3-r2"><i>ERP</i>ACME · SDN BHD</div>
+    <div class="s3-row s3-clean s3-r3"><i>ERP</i>ACME · SDN BHD · 134803-F</div>
+    <p id="s3-group-tag">→ 1 customer, 3 records</p>
+
+    <div id="s3-meter">
+      <h3>Match evidence <span>· Acme Sdn Bhd, CRM vs ERP</span></h3>
+      <div id="s3-ev1" class="s3-ev"><b>Name</b><div class="s3-track"><div class="s3-fill"></div></div><em>+8.8</em></div>
+      <div id="s3-ev2" class="s3-ev"><b>Registration no.</b><div class="s3-track"><div class="s3-fill"></div></div><em>+8.9</em></div>
+      <div id="s3-ev3" class="s3-ev"><b>Address</b><div class="s3-track"><div class="s3-fill"></div></div><em>+9.0</em></div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s3-hdr", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.1);
+
+    // "clean the data": raw rows in, through the bar, clean rows out.
+    tl.fromTo(["#s3-lbl-raw", ".s3-raw"], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out", stagger: 0.12 }, 1.3);
+    tl.fromTo("#s3-std", { opacity: 0, scaleY: 0.3 }, { opacity: 1, scaleY: 1, duration: 0.45, ease: "power3.out" }, 1.9);
+    tl.fromTo(["#s3-lbl-clean", ".s3-clean"], { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out", stagger: 0.15 }, 2.4);
+
+    // "weighs the evidence (name, registration number, address)".
+    tl.fromTo("#s3-meter", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.0);
+    [["#s3-ev1", 6.4], ["#s3-ev2", 7.3], ["#s3-ev3", 8.2]].forEach(([sel, at]) => {
+      tl.fromTo(`${sel} .s3-fill`, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power2.out" }, at);
+      tl.fromTo(`${sel} em`, { opacity: 0 }, { opacity: 1, duration: 0.3 }, at + 0.5);
+    });
+
+    // "and groups the records that belong to the same customer".
+    tl.fromTo("#s3-group", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 9.3);
+    tl.fromTo("#s3-group-tag", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.7);
+    tl.fromTo(".s3-raw", { opacity: 1 }, { opacity: 0.35, duration: 0.5 }, 9.5);
+
+    window.__timelines["s3"] = tl;
+  </script>
+</template>

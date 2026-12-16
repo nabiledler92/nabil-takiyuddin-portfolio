@@ -1,0 +1,124 @@
+<!-- Scene 4 (33.07 to 46.84): step 2, reason over it.
+     Voice: "Step two:" 0-1.2 | "reason over it." -2.7 | "An ontology describes how companies, people and
+     homes relate," -6.9 | "so rules can work out each company's ultimate parent," -10.2 |
+     "find households," -11.4 | "and flag records that break the rules." -13.5 -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    .s4-hdr {
+      position: absolute; left: 150px; top: 110px;
+      font-family: var(--font-mono); font-size: 30px; letter-spacing: 0.18em; color: var(--cyan);
+    }
+    .s4-sub { position: absolute; top: 186px; font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.12em; color: var(--dim); }
+    #s4-sub-schema { left: 150px; }
+    #s4-sub-facts { left: 1000px; }
+    #s4-schema { position: absolute; left: 150px; top: 240px; width: 760px; height: 700px; }
+    .s4-node {
+      position: absolute; width: 230px; height: 84px; border-radius: 42px; display: flex; align-items: center; justify-content: center;
+      background: var(--panel); border: 3px solid var(--violet); font-size: 32px; font-weight: 700; color: var(--ink);
+    }
+    #s4-n-company { left: 265px; top: 40px; }
+    #s4-n-person { left: 30px; top: 470px; }
+    #s4-n-home { left: 500px; top: 470px; }
+    #s4-edges { position: absolute; inset: 0; }
+    .s4-elabel { position: absolute; font-family: var(--font-mono); font-size: 28px; color: var(--violet); }
+    #s4-l-works { left: 20px; top: 266px; }
+    #s4-l-lives { left: 282px; top: 556px; }
+    #s4-l-parent { left: 560px; top: 4px; }
+
+    .s4-co {
+      position: absolute; left: 1060px; width: 600px; height: 84px; border-radius: 12px; padding: 0 28px;
+      display: flex; align-items: center; background: var(--panel); border: 2px solid var(--line-strong);
+      font-size: 32px; font-weight: 700; color: var(--ink);
+    }
+    #s4-co-top { top: 250px; border-color: var(--teal); }
+    #s4-co-sub { top: 420px; }
+    #s4-link { position: absolute; left: 1160px; top: 334px; width: 4px; height: 86px; background: var(--teal); transform-origin: top center; }
+    #s4-link-label { position: absolute; left: 1190px; top: 354px; font-family: var(--font-mono); font-size: 28px; color: var(--teal); }
+
+    #s4-house {
+      position: absolute; left: 1060px; top: 560px; width: 600px; height: 190px; border-radius: 16px;
+      border: 3px dashed var(--teal); background: rgba(46, 230, 197, 0.05);
+    }
+    .s4-person {
+      position: absolute; top: 600px; width: 110px; height: 110px; border-radius: 50%;
+      background: var(--panel); border: 3px solid var(--cyan); display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 30px; color: var(--ink);
+    }
+    #s4-p1 { left: 1100px; } #s4-p2 { left: 1240px; }
+    #s4-home-tag { position: absolute; left: 1390px; top: 606px; font-size: 34px; font-weight: 700; color: var(--teal); }
+    #s4-home-tag span { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 28px; font-weight: 400; color: var(--muted); }
+
+    #s4-flag {
+      position: absolute; left: 1060px; top: 800px; width: 680px; height: 84px; border-radius: 12px; padding: 0 28px;
+      display: flex; align-items: center; gap: 18px; white-space: nowrap;
+      background: rgba(255, 142, 142, 0.08); border: 2px solid var(--red);
+      font-family: var(--font-mono); font-size: 28px; color: var(--ink);
+    }
+    #s4-flag b { color: var(--red); font-weight: 700; }
+  </style>
+
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <p class="s4-hdr">STEP 2 · REASON WITH AN ONTOLOGY</p>
+    <p id="s4-sub-schema" class="s4-sub">THE MODEL</p>
+    <p id="s4-sub-facts" class="s4-sub">WHAT THE RULES WORK OUT</p>
+
+    <div id="s4-schema">
+      <svg id="s4-edges" viewBox="0 0 760 700" width="760" height="700">
+        <line id="s4-e-works" x1="145" y1="470" x2="330" y2="124" stroke="#a394ff" stroke-width="3" />
+        <line id="s4-e-lives" x1="260" y1="512" x2="500" y2="512" stroke="#a394ff" stroke-width="3" />
+        <path id="s4-e-parent" d="M 495 70 C 640 0, 660 160, 495 110" fill="none" stroke="#a394ff" stroke-width="3" />
+      </svg>
+      <div id="s4-n-company" class="s4-node">Company</div>
+      <div id="s4-n-person" class="s4-node">Person</div>
+      <div id="s4-n-home" class="s4-node">Home</div>
+      <p id="s4-l-works" class="s4-elabel">works for</p>
+      <p id="s4-l-lives" class="s4-elabel">lives at</p>
+      <p id="s4-l-parent" class="s4-elabel">has parent</p>
+    </div>
+
+    <div id="s4-co-top" class="s4-co">Acme Holdings Bhd</div>
+    <div id="s4-link"></div>
+    <p id="s4-link-label">ultimate parent</p>
+    <div id="s4-co-sub" class="s4-co">Acme Sdn Bhd</div>
+
+    <div id="s4-house"></div>
+    <div id="s4-p1" class="s4-person">P1</div>
+    <div id="s4-p2" class="s4-person">P2</div>
+    <p id="s4-home-tag">Household<span>same home</span></p>
+
+    <div id="s4-flag"><b>⚑ Invalid email</b>· flagged by a rule</div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(".s4-hdr", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.1);
+
+    // "how companies, people and homes relate": the diagram grows one part at a time.
+    tl.fromTo("#s4-sub-schema", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 2.8);
+    tl.fromTo("#s4-n-company", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 3.6);
+    tl.fromTo("#s4-n-person", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 4.0);
+    tl.fromTo("#s4-n-home", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 4.4);
+    [["#s4-e-works", "#s4-l-works", 5.2], ["#s4-e-lives", "#s4-l-lives", 5.7], ["#s4-e-parent", "#s4-l-parent", 6.2]].forEach(([edge, label, at]) => {
+      tl.fromTo(edge, { strokeDasharray: 600, strokeDashoffset: 600 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, at);
+      tl.fromTo(label, { opacity: 0 }, { opacity: 1, duration: 0.3 }, at + 0.3);
+    });
+
+    // "each company's ultimate parent".
+    tl.fromTo("#s4-sub-facts", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 7.0);
+    tl.fromTo("#s4-co-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 7.2);
+    tl.fromTo("#s4-co-top", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 8.0);
+    tl.fromTo("#s4-link", { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.out" }, 8.4);
+    tl.fromTo("#s4-link-label", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.8);
+
+    // "find households".
+    tl.fromTo(["#s4-p1", "#s4-p2"], { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)", stagger: 0.15 }, 10.2);
+    tl.fromTo("#s4-house", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" }, 10.6);
+    tl.fromTo("#s4-home-tag", { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 10.8);
+
+    // "and flag records that break the rules".
+    tl.fromTo("#s4-flag", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 11.6);
+
+    window.__timelines["s4"] = tl;
+  </script>
+</template>
