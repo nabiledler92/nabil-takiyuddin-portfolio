@@ -6,6 +6,9 @@
  * To add a small project card: append an object to `moreProjects`.
  */
 
+import type { StaticImageData } from "next/image";
+import genaiApacBuilder2026 from "@/public/images/badges/google-genai-apac-builder-2026.webp";
+
 export type ProjectTag = "ML" | "Data Engineering" | "BI" | "Statistics" | "Optimisation";
 
 export const projectTags: ProjectTag[] = ["ML", "Data Engineering", "BI", "Statistics", "Optimisation"];
@@ -25,6 +28,11 @@ export type CaseStudy = {
   /** Human-readable label, e.g. "Dissertation" or "Group project". */
   formatLabel: string;
   date?: string;
+  /**
+   * Last time this page's content changed (YYYY-MM-DD). Used as the sitemap
+   * lastmod, so bump it only when you edit this case study.
+   */
+  updated: string;
   /** 50–60 characters. */
   metaTitle: string;
   /** 150–160 characters. */
@@ -50,6 +58,13 @@ export type CaseStudy = {
   diagram?: "golden-record";
   /** Questions and answers shown at the end; adds FAQPage to the JSON-LD. */
   faq?: { q: string; a: string }[];
+  /**
+   * A live app embedded in a "Live demo" section of the page. The app's origin
+   * must also be allowed in `frame-src` in next.config.ts, or the browser blocks it.
+   */
+  demo?: { url: string; title: string; note?: string };
+  /** An award or recognition for this project, shown as a badge under the page intro. */
+  recognition?: { title: string; detail: string; image: StaticImageData; href?: string };
   tags: ProjectTag[];
   keywords: string[];
 };
@@ -64,6 +79,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "kopi-sentiment-idss",
     code: "CS-01",
+    updated: "2026-11-23",
     title:
       "Machine Learning-Based Sentiment Analysis for an Intelligent Decision Support System in Malaysian Kopi F&B SMEs",
     shortTitle: "Kopi sentiment analysis and decision support",
@@ -73,10 +89,10 @@ export const caseStudies: CaseStudy[] = [
     formatLabel: "Master's dissertation",
     metaTitle: "Kopi Sentiment Analysis IDSS Case Study | Nabil Takiyuddin",
     metaDescription:
-      "Master's dissertation: sentiment analysis of 1,000+ Kopi Kenangan reviews, comparing six classifiers. Logistic Regression with SMOTE reached about 92.5%.",
+      "Master's dissertation: sentiment analysis of 1,000+ Kopi Kenangan reviews, comparing six classifiers. Logistic Regression with SMOTE reached 92.9% accuracy.",
     summary:
       "A Master of Data Science dissertation that classifies sentiment in 1,000+ code-switched Malay-English customer reviews (Kopi Kenangan case study) and turns the results into a Streamlit decision-support app with an LLM business-analyst agent.",
-    highlight: { value: "≈92.5%", label: "accuracy, Logistic Regression + SMOTE" },
+    highlight: { value: "92.9%", label: "accuracy, Logistic Regression + SMOTE" },
     problem: [
       "Independent kopi F&B SMEs account for roughly 92% of Malaysia's 136,453 F&B establishments. Their customers leave reviews constantly, but the reviews are written in informal, code-switched Malay-English that is hard to read at scale.",
       "The dissertation asks whether machine-learning sentiment analysis can turn those reviews into an intelligent decision support system (IDSS) for kopi F&B SMEs, using Kopi Kenangan as the case study.",
@@ -96,19 +112,19 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "Decision-support app",
-        text: "Built a Streamlit decision-support app in which the open-source Qwen 2.5 7B LLM (Hugging Face) acts as an AI business-analyst agent.",
+        text: "Built a Streamlit decision-support app in which the open-source Qwen 2.5 72B LLM (Hugging Face) acts as an AI business-analyst agent.",
       },
     ],
     results: {
       metrics: [
-        { value: "≈92.5%", label: "Best accuracy", note: "Logistic Regression with SMOTE" },
+        { value: "92.9%", label: "Best accuracy", note: "Logistic Regression with SMOTE" },
         { value: "20", label: "Model-condition results", note: "Across 5 experiments" },
         { value: "6", label: "Classifiers compared" },
         { value: "1,000+", label: "Customer reviews analysed" },
       ],
       notes: [
-        "Logistic Regression with SMOTE was selected as the best model, reaching about 92.5% accuracy in sentiment classification.",
-        "The work is delivered as a Streamlit decision-support app with Qwen 2.5 7B acting as an AI business-analyst agent.",
+        "Logistic Regression with SMOTE was selected as the best model, reaching 92.9% accuracy (weighted F1 0.926) in sentiment classification.",
+        "The work is delivered as a Streamlit decision-support app with Qwen 2.5 72B acting as an AI business-analyst agent.",
         "An extended abstract was prepared for PEERS 2026.",
       ],
     },
@@ -116,7 +132,7 @@ export const caseStudies: CaseStudy[] = [
       "Python",
       "Streamlit",
       "Hugging Face",
-      "Qwen 2.5 7B",
+      "Qwen 2.5 72B",
       "SMOTE",
       "Logistic Regression",
       "Naive Bayes",
@@ -127,6 +143,16 @@ export const caseStudies: CaseStudy[] = [
     ],
     role: "Individual dissertation for the Master of Data Science at Universiti Teknologi MARA (UiTM).",
     supervisor: "Ts Dr Ahmad Faiz Mohd Ghazali",
+    links: [
+      { label: "Open the live app", href: "https://idss.nabil-takiyuddin.dev/" },
+      { label: "Streamlit version (retrain on your data)", href: "https://kopi-sentiment-idss.streamlit.app/" },
+      { label: "Source code on GitHub", href: "https://github.com/nabiledler92/IDSS-sentiment-showcase" },
+    ],
+    demo: {
+      url: "https://idss.nabil-takiyuddin.dev/",
+      title: "Kopi sentiment decision-support app",
+      note: "Runs on Vercel and loads instantly. Try the Analyze a Review tab, or \"Try the sample file\" in Batch Analyze, then generate an AI brief written by Qwen 2.5 72B through Hugging Face.",
+    },
     tags: ["ML"],
     keywords: [
       "sentiment analysis",
@@ -136,12 +162,13 @@ export const caseStudies: CaseStudy[] = [
       "SMOTE",
       "Logistic Regression",
       "Streamlit",
-      "Qwen 2.5 7B",
+      "Qwen 2.5 72B",
     ],
   },
   {
     slug: "smart-crop-recommendation",
     code: "CS-02",
+    updated: "2026-11-14",
     title:
       "Smart Crop Recommendation System: Complementing Sistem GeoTanaman by Jabatan Pertanian Malaysia",
     shortTitle: "Smart crop recommendation system",
@@ -205,6 +232,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "food-insecurity-forecasting",
     code: "CS-03",
+    updated: "2026-11-14",
     title:
       "The Rising of Food Insecurity: A Predictive Modeling for Production, Area Harvested and Yield Outcome",
     shortTitle: "Food insecurity predictive modelling",
@@ -281,6 +309,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "hive-vs-spark-sql",
     code: "CS-04",
+    updated: "2026-11-14",
     title: "Hive vs Spark SQL: Benchmarking Table Configurations and File Formats on Hadoop",
     shortTitle: "Hive vs Spark SQL benchmark",
     schemaType: "CreativeWork",
@@ -331,6 +360,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "aco-auditor-scheduling",
     code: "CS-05",
+    updated: "2026-11-14",
     title: "Ant Colony Optimization for HRDC Auditor Scheduling and Routing",
     shortTitle: "ACO auditor scheduling and routing",
     schemaType: "CreativeWork",
@@ -383,6 +413,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "myflood",
     code: "CS-06",
+    updated: "2026-12-01",
     title: "MyFlood: Flood Depth and Loss Estimates for Malaysian Small Businesses, with a Gemini Assistant",
     shortTitle: "MyFlood flood risk platform",
     schemaType: "CreativeWork",
@@ -392,9 +423,16 @@ export const caseStudies: CaseStudy[] = [
     date: "October 2026",
     context: { label: "Event", value: "AI Builder Cup 2026" },
     links: [{ label: "Source code on GitHub", href: "https://github.com/nabiledler92/myflood" }],
+    recognition: {
+      title: "Google Gen AI APAC Builder 2026",
+      detail:
+        "Published to Google Cloud and Hack2Skill's Meet the Builders showcase, making me one of 1,000 featured builders across APAC.",
+      image: genaiApacBuilder2026,
+      href: "https://hack2skill.com/event/apac-genaiacademy?tab=meetBuilders",
+    },
     metaTitle: "MyFlood Flood Risk Platform Case Study | Nabil Takiyuddin",
     metaDescription:
-      "AI Builder Cup 2026 entry: a map of modelled river flood depth and rough ringgit loss for 3,421 Malaysian businesses, with a Gemini assistant in Malay and English.",
+      "AI Builder Cup 2026 entry mapping modelled river flood depth and rough ringgit loss for 3,421 Malaysian businesses, with a Malay and English Gemini assistant.",
     summary:
       "A web platform that shows a small business how deep river flood water could get at its premises in the model, and what that could roughly cost, with a Gemini assistant that answers in Bahasa Melayu or English.",
     highlight: { value: "3,421", label: "businesses mapped across 5 areas" },
@@ -461,6 +499,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "sirr-male-fertility",
     code: "CS-07",
+    updated: "2026-11-21",
     title: "Sirr: A Private, Bilingual First Step into Male Fertility Care",
     shortTitle: "Sirr male fertility care prototype",
     schemaType: "CreativeWork",
@@ -534,14 +573,263 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
   {
-    slug: "customer-golden-record-mdm-ontology",
+    slug: "auto-ontology-marketing-crm",
     code: "CS-08",
+    updated: "2026-11-27",
+    title: "Governed Marketing Funnel Metrics on CRM Data with NVIDIA Auto Ontology, Tested for Answer Accuracy",
+    shortTitle: "Auto Ontology for marketing and CRM",
+    schemaType: "CreativeWork",
+    course: { code: "Independent project", name: "Marketing and CRM analytics" },
+    format: "Individual",
+    formatLabel: "Independent pilot",
+    date: "November 2026",
+    context: { label: "Setting", value: "Pilot on an anonymized CRM export, repeated on synthetic data" },
+    links: [
+      { label: "Source code on GitHub", href: "https://github.com/nabiledler92/auto-ontology-marketing-showcase" },
+      { label: "Kumo Engine mockup", href: "https://kumo.nabil-takiyuddin.dev" },
+    ],
+    metaTitle: "Auto Ontology for Marketing and CRM | Nabil Takiyuddin",
+    metaDescription:
+      "Tested an AI ontology layer on CRM funnel data: the same question asked 8 times per setup went from 3 to 8 correct once the rules moved into database views.",
+    summary:
+      "A pilot that tests whether shared, governed funnel definitions let marketers ask CRM questions in plain English and get auditable answers. Longer descriptions and a bigger model helped partly; building the rules into database views took the same question from 3 to 8 correct out of 8.",
+    highlight: { value: "3 to 8 of 8", label: "correct funnel answers across five test batches" },
+    problem: [
+      "Marketing funnel numbers often live in pivot sheets, where the word \"leads\" means different things in different tabs, raw lead sources are messy, and nobody can say which version is right.",
+      "The question was whether an ontology layer, a shared set of business definitions on top of the CRM data, could give consistent answers to plain-English questions and show the SQL behind each one. The pilot used a CRM export from an anonymous B2B services company that had no data warehouse yet.",
+    ],
+    approach: [
+      {
+        title: "Load the CRM data",
+        text: "Copied the CRM export (persons, deals, leads, stages) into Postgres as 8 tables. Dropped email and phone columns first, because the tool sends sampled values to hosted models.",
+      },
+      {
+        title: "Let the tool draft the ontology",
+        text: "Used NVIDIA Auto Ontology to build business terms, column descriptions and table links automatically, then checked what it had actually built instead of trusting the success message.",
+      },
+      {
+        title: "Write the funnel as SQL metrics",
+        text: "Added 10 metrics for leads, qualified leads, SQLs, won deals, won revenue and channel results. Run directly, the SQL reproduced the client's own reference figures exactly.",
+      },
+      {
+        title: "Measure accuracy, not impressions",
+        text: "Asked the same funnel question 8 times per setup and scored every run by value against the known-correct answer. A first scoring script matched column names and wrongly failed two correct runs, so I rescored by value.",
+      },
+      {
+        title: "Debug the tool",
+        text: "The first compile reported success while 9 model calls had failed. Seven hosted models were tested; the five that responded all rejected the same request field. A small local patch fixed it, and the recompile had no failed calls.",
+      },
+      {
+        title: "Remove choices from the AI",
+        text: "Moved the agreed rules into database views (won deals with their won month, deals with the agreed channel group, the monthly funnel) and hid two tables that confused the agent, so the right column was the only one on offer.",
+      },
+      {
+        title: "Rebuild the demo on synthetic data",
+        text: "Wrote a seeded generator for a fake Pipedrive-style CRM with the same quirks (messy sources, deals won months after creation, two meanings of \"lead\") and recompiled it, so the work can be shown with no client data.",
+      },
+    ],
+    results: {
+      metrics: [
+        { value: "8 of 8", label: "Best batch", note: "Rules built into views, 2 confusing tables hidden" },
+        { value: "3, 2, 4, 6, 8", label: "Correct per batch of 8", note: "Five setups, same question" },
+        { value: "17 of 17", label: "Plain-language set", note: "Real data, one run per question" },
+        { value: "59.5 s to 21 s", label: "Median answer time", note: "B4 to B5, 8 runs each" },
+      ],
+      notes: [
+        "Removing choices worked better than adding words. Descriptions and a bigger model gave 4 to 6 of 8; views that build the rules in, plus hiding two confusing tables, gave 8 of 8.",
+        "Narrow, single-purpose metrics steered the agent better than long descriptions or one large query, which it ignored. A larger model removed the worst failures (no answer, and SQL made only of typed-in numbers) but still guessed the rules.",
+        "The fix carried over: a set of 17 plain-language questions on the real data went from 15 to 17 correct once a person-level channel view was added.",
+        "The first build reported success while 9 model calls had failed. A patch of about six lines fixed it; after the rebuild every column was described.",
+        "Asked for ad spend, which the data does not contain, the agent said so instead of inventing a number.",
+        "A side test of Kumo Engine for lead scoring, on synthetic data, did not beat a simple per-channel rate. The data's only signal was the channel, so this says more about baselines than about Kumo Engine.",
+        "Not production-ready: 8 runs per batch and one run per question in the larger sets are small samples, and nothing is certified by a human reviewer yet. Funnel answers still need their SQL read.",
+        "Building the layer exposed CRM data-quality issues worth fixing: untagged traffic landing in \"direct\", a qualification flag that barely separates leads, and won dates that look recorded late.",
+      ],
+    },
+    tools: ["Python", "SQL", "PostgreSQL", "Docker", "NVIDIA Auto Ontology", "NVIDIA Nemotron", "Pipedrive data"],
+    role: "Independent pilot: data loading, metric definitions, evaluation design and scoring, debugging the tool against a hosted API, and building the synthetic demo.",
+    tags: ["BI", "Data Engineering"],
+    keywords: [
+      "ontology",
+      "semantic layer",
+      "marketing analytics",
+      "CRM",
+      "funnel metrics",
+      "text-to-SQL",
+      "LLM evaluation",
+      "NVIDIA Auto Ontology",
+    ],
+  },
+  {
+    slug: "mmm-benchmark-meridian-pymc",
+    code: "CS-09",
+    updated: "2026-12-01",
+    title: "Can You Trust a Marketing Mix Model? Benchmarking Meridian and PyMC-Marketing",
+    shortTitle: "MMM benchmark: Meridian vs PyMC-Marketing",
+    schemaType: "CreativeWork",
+    course: { code: "Independent project", name: "Marketing measurement" },
+    format: "Individual",
+    formatLabel: "Independent study",
+    date: "November 2026",
+    context: { label: "Setting", value: "Simulated data with known ROIs, plus a real campaign's spend schedule" },
+    metaTitle: "MMM Benchmark: Meridian vs PyMC-Marketing | Nabil Takiyuddin",
+    metaDescription:
+      "Simulation benchmark of Google Meridian and PyMC-Marketing with known ROIs: a tie out of the box, prior bias at low ROI, and 7–9% error with lift tests.",
+    summary:
+      "A simulation benchmark with known ROIs to compare Google Meridian and PyMC-Marketing fairly, then a feasibility study on a real music-video campaign's spend schedule. The tools tied once given the same lift tests and curve shape; campaign design decided what could be measured.",
+    highlight: { value: "6.6% vs 7.0%", label: "ROI error with the same lift tests and curves" },
+    problem: [
+      "A marketing mix model estimates each channel's ROI, and budgets move on those numbers. But on real data the answer can never be checked, because nobody sees what sales would have been without a channel.",
+      "Choosing between two MMM tools, and trusting their ROIs, needs a test where the truth is known. A real music-video campaign across five Southeast Asian markets then raised a second question: could it have been measured at all?",
+    ],
+    approach: [
+      {
+        title: "Build a simulator with known ROIs",
+        text: "156 weeks of national data for YouTube, TikTok and Meta, with bursty, correlated spend, carryover, diminishing returns and noise. The true ROI of every channel is set on purpose.",
+      },
+      {
+        title: "Fit both tools on the same table",
+        text: "Google Meridian and PyMC-Marketing got the same spend, controls and 143-week training split, each with its out-of-the-box priors. Every scenario ran on 5 seeds.",
+      },
+      {
+        title: "Four scenarios, one change at a time",
+        text: "ROIs near Meridian's default prior; ROIs far from it (a channel at 0.4); the same noisy lift tests for both tools; then PyMC-Marketing on the same Hill curves as the data.",
+      },
+      {
+        title: "Score against the truth, not the fit",
+        text: "ROI error, whether the 90% interval held the truth, whether a money-losing channel was called below break-even, held-out revenue error, R-hat and fit time.",
+      },
+      {
+        title: "Rebuild it in Google Sheets",
+        text: "Wrote the same model as plain spreadsheet formulas (adstock, saturation, one LINEST) and scored it on the same datasets, with decay and K guessed, tuned by grid search as Solver would, or set to the truth.",
+      },
+      {
+        title: "Test a real campaign's measurability",
+        text: "The real campaign had no streams data and YouTube launched on release day. I simulated streams on top of the real spend schedule to see which channels any MMM could have read, by market and nationally.",
+      },
+      {
+        title: "Write the measurement playbook",
+        text: "Collect streams by market, stagger channel starts, hold one market out per flight, vary spend on purpose, and check the planned flighting with the simulation before launch.",
+      },
+    ],
+    results: {
+      metrics: [
+        { value: "10.2% vs 10.4%", label: "Out-of-the-box ROI error", note: "Meridian vs PyMC-Marketing, a tie" },
+        { value: "0.58", label: "Estimate for a true ROI of 0.4", note: "Meridian's default prior; 0.40 with lift tests" },
+        { value: "6.6% / 7.0%", label: "Error with lift tests and Hill curves", note: "Lift tests alone: 12.2%" },
+        { value: "~5x", label: "Meridian's speed advantage", note: "About 14–17 s vs 60–90 s per fit on CPU" },
+      ],
+      notes: [
+        "Fit doesn't prove ROI: both tools predicted held-out revenue within about 2.5%, yet their ROIs for the same channel differed by up to 25%.",
+        "Priors bite when the truth is unusual. With a true ROI of 0.4, Meridian's default prior pulled the estimate up to 0.58, and its range crossed break-even in 4 of 5 runs.",
+        "The same noisy lift tests (about 20% error) took Meridian from 19.6% to 6.6% error and PyMC-Marketing from 14.3% to 8.7%. Both beat the lift tests alone (12.2%).",
+        "Model choices matter more than the tool: switching PyMC-Marketing from logistic to Hill curves took it from 8.7% to 7.0%, a tie with Meridian.",
+        "On the real campaign's flighting, market-level data made TikTok readable within 12% even at a small effect. YouTube, which started on release day, was overstated by 390% to 3,120% by national models.",
+        "Every campaign was bought for views and no streams were collected, so impact could not be measured after the fact. The lesson: buy what you want to measure.",
+        "A spreadsheet gets the formulas right but not the judgement: tuned, it came within about 3 points of the Bayesian tools on easy data (13.4% error), but on the low-ROI channel it called a money-losing channel profitable in 2 of 5 runs (61.3% error), and its ranges held the truth in 9 of 15 cases at best, against 13 of 15.",
+        "For budget decisions, the range mattered more than the point estimate: with default priors a money-losing channel's range crossed break-even, which usually means the budget stays. With lift tests, every run supported cutting it.",
+        "Limits: national data only in the benchmark, 5 seeds per scenario, and the simulator uses Meridian's default curve. The feasibility effects are assumptions; the ranking of channels should hold, the exact numbers would not.",
+      ],
+    },
+    tools: ["Python 3.11", "Google Meridian 2.2", "JAX", "PyMC-Marketing 0.19", "NumPyro", "pandas", "uv", "Google Sheets (LINEST)"],
+    role: "Independent study: designed the benchmark and the simulator, ran and diagnosed the models, built the spreadsheet version, and wrote the measurement playbook.",
+    tags: ["Statistics", "ML"],
+    keywords: [
+      "marketing mix modeling",
+      "MMM",
+      "Google Meridian",
+      "PyMC-Marketing",
+      "Bayesian inference",
+      "ROI",
+      "lift test",
+      "media measurement",
+      "Google Sheets",
+    ],
+  },
+  {
+    slug: "gtm-lead-tracking",
+    code: "CS-10",
+    updated: "2026-12-08",
+    title: "Lead Tracking with Google Tag Manager: A/B Form Analytics, CRM Attribution and Offline Conversions",
+    shortTitle: "GTM lead tracking and offline conversions",
+    schemaType: "CreativeWork",
+    course: { code: "Client work", name: "Marketing tracking and measurement" },
+    format: "Individual",
+    formatLabel: "Agency client work, anonymised",
+    date: "November–December 2026",
+    context: { label: "Setting", value: "B2B manufacturer's website, anonymised for this showcase" },
+    links: [{ label: "Source code on GitHub", href: "https://github.com/nabiledler92/gtm-lead-tracking-showcase" }],
+    metaTitle: "GTM Lead Tracking and Offline Conversions | Nabil Takiyuddin",
+    metaDescription:
+      "Anonymised GTM work: A/B form analytics in GA4, UTM and click ID capture into the CRM, and qualified CRM leads sent back to Google Ads as offline conversions.",
+    summary:
+      "Google Tag Manager work for a B2B website: form-level A/B test analytics in GA4, source capture into the CRM, and qualified CRM leads sent back to Google Ads so bidding can learn from real leads instead of raw form fills.",
+    highlight: { value: "5", label: "form events per A/B variant, from view to abandon" },
+    problem: [
+      "Leads reached the CRM with no source, so paid and organic leads could not be told apart, and the ad platforms optimised on raw form fills, spam included.",
+      "A landing-page form A/B test also needed more than \"submitted or not\": where people stopped, how long the form took, and which fields caused errors.",
+    ],
+    approach: [
+      {
+        title: "Source capture into the CRM",
+        text: "A Custom HTML tag captures UTMs and click IDs (gclid, gbraid, wbraid) on landing, keeps them through the session and writes them into the form's hidden fields, so every CRM lead carries its source, medium, campaign and term.",
+      },
+      {
+        title: "A/B form analytics",
+        text: "A listener pushes form view, start, submit (with duration and fields completed), abandon (with the last field touched) and error events, tagged with the test and variant, into GA4 as custom dimensions and metrics. It never blocks a submit or reads field values.",
+      },
+      {
+        title: "Offline conversions from the CRM",
+        text: "Enhanced conversions for leads: the submitted email is sent as user-provided data, and qualified CRM leads (spam, test and out-of-scope removed) go back to Google Ads daily through a Sheets and Data Manager import with hashed emails, click IDs and an Order ID for dedupe.",
+      },
+      {
+        title: "Releases as import files",
+        text: "Every change ships as a small GTM merge-import built by a script from the live container export, with asserts that check the live state first. A Node test runs the form listener against a fake DOM.",
+      },
+      {
+        title: "Guardrails",
+        text: "One blocking trigger stops staging and site copies from sending live conversions. Changes that could add conversions to one variant are held until the A/B test ends.",
+      },
+    ],
+    results: {
+      metrics: [
+        { value: "5", label: "Form events tracked", note: "View, start, submit, abandon, error" },
+        { value: "3", label: "Click IDs kept", note: "gclid, gbraid, wbraid" },
+        { value: "1", label: "Staging block", note: "An exception on every tag" },
+        { value: "Daily", label: "CRM to Google Ads import", note: "Leads older than 48 hours" },
+      ],
+      notes: [
+        "One Primary conversion per lead: when the CRM import becomes the bidding signal, the website form action moves to Secondary in the same change, or each lead counts twice.",
+        "Primary or Secondary does not change matching. Match rate comes from the hashed email and click IDs; Primary only decides whether bidding learns from the conversion.",
+        "Data Manager reported \"Tag stopped sending data\" while conversions were still recording. The Ads ID was set up as a Google tag destination on the GA4 tag, so it never loaded on its own; it is now a full Google tag.",
+        "Offline imports lag: the last 2–3 days always look light, which is expected.",
+        "The showcase repository is anonymised: client, people, domains and every account, container and tag ID are placeholders, and it holds no client data or metrics.",
+      ],
+    },
+    tools: ["Google Tag Manager", "GA4", "Google Ads", "Data Manager", "Google Sheets", "Apps Script", "Pipedrive", "JavaScript", "Python"],
+    role: "Designed and built the tracking, the import files and the CRM to Google Ads pipeline, and ran the tests, as MarTech and Analytics Manager at the agency.",
+    tags: ["BI", "Data Engineering"],
+    keywords: [
+      "Google Tag Manager",
+      "GA4",
+      "A/B testing",
+      "form analytics",
+      "enhanced conversions for leads",
+      "offline conversion import",
+      "CRM attribution",
+      "Google Ads",
+    ],
+  },
+  {
+    slug: "customer-golden-record-mdm-ontology",
+    code: "CS-11",
+    updated: "2026-12-16",
     title: "Keeping Customer Records Consistent Across CRM, ERP and Marketing with MDM and Ontology Reasoning",
     shortTitle: "Customer golden record with MDM and ontology reasoning",
     schemaType: "Article",
-    course: { code: "Open-source build", name: "Customer golden record" },
+    course: { code: "Independent project", name: "Customer golden record" },
     format: "Individual",
-    formatLabel: "Personal project",
+    formatLabel: "Open-source build",
     date: "December 2026",
     context: { label: "Type", value: "Open-source portfolio project" },
     links: [
@@ -549,6 +837,7 @@ export const caseStudies: CaseStudy[] = [
         label: "Source code",
         href: "https://github.com/nabiledler92/nabil-takiyuddin-portfolio/tree/main/golden-record",
       },
+      { label: "Earlier Auto Ontology article", href: "/articles/auto-ontology-marketing-crm" },
     ],
     sourceCode: {
       url: "https://github.com/nabiledler92/nabil-takiyuddin-portfolio/tree/main/golden-record",

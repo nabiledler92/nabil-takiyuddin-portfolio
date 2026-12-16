@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { getArticle } from "@/content/articles";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -150,4 +151,14 @@ export async function renderOg({ eyebrow, title, subtitle, metric }: OgProps) {
     ),
     OG_SIZE,
   );
+}
+
+/** Open Graph card for an article: same HUD layout, with the article's short title and date. */
+export async function renderArticleOg(slug: string) {
+  const a = getArticle(slug);
+  return renderOg({
+    eyebrow: a ? `Article · ${a.date}` : "Article",
+    title: a?.shortTitle ?? "Article",
+    subtitle: "Nabil Takiyuddin · MarTech & Analytics",
+  });
 }

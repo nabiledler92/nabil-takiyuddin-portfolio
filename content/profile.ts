@@ -7,6 +7,7 @@ export const profile = {
   name: "Nabil Takiyuddin",
   role: "MarTech & Analytics Manager",
   employer: "ReMotive Media",
+  employerUrl: "https://www.remotivemedia.com/",
   location: {
     locality: "Puchong",
     region: "Selangor",
@@ -254,6 +255,11 @@ export const certifications: { issuer: string; items: Certification[] }[] = [
     issuer: "Google",
     items: [
       {
+        name: "Gen AI APAC Builder 2026 (featured builder, with Hack2Skill)",
+        issued: "Nov 2026",
+        url: "https://hack2skill.com/event/apac-genaiacademy?tab=meetBuilders",
+      },
+      {
         name: "Google AI Professional Certificate",
         credentialId: "IRBHCXSUIER5",
         url: "https://www.coursera.org/account/accomplishments/professional-cert/certificate/IRBHCXSUIER5",
@@ -290,7 +296,7 @@ export const certifications: { issuer: string; items: Certification[] }[] = [
       },
       {
         name: "Data Analytics Professional Certificate",
-        issued: "2021",
+        issued: "2022",
         url: "https://www.credly.com/badges/06730556-d9d1-4558-b185-ad3a9cb7dc88",
       },
       { name: "Business Intelligence Professional Certificate", issued: "2022" },

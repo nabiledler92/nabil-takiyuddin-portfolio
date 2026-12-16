@@ -1,17 +1,29 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
 import { GoldenRecordArchitecture } from "@/components/diagrams/GoldenRecordArchitecture";
 import { JsonLd } from "@/components/JsonLd";
+import { articlesForCaseStudy } from "@/content/articles";
 import { profile } from "@/content/profile";
 import { caseContext, caseStudies, getCaseStudy } from "@/content/projects";
 import { caseStudyLd } from "@/lib/jsonld";
 import { SITE_NAME } from "@/lib/site";
+import { trackAttrs } from "@/lib/track";
 
 type Props = { params: Promise<{ slug: string }> };
 
 const DIAGRAMS = { "golden-record": GoldenRecordArchitecture } as const;
+
+/** Groups a case study's external link for analytics: source_code, streamlit or live_app. */
+function linkType(href: string) {
+  if (href.startsWith("/")) return "article";
+  if (href.includes("github.com")) return "source_code";
+  if (href.includes("streamlit.app")) return "streamlit";
+  if (href.includes("kumo.nabil-takiyuddin.dev")) return "mockup";
+  return "live_app";
+}
 
 export const dynamicParams = false;
 
@@ -80,16 +92,20 @@ export default async function CaseStudyPage({ params }: Props) {
   const next = caseStudies[(idx + 1) % caseStudies.length];
   const others = caseStudies.filter((c) => c.slug !== cs.slug);
   const hasMetrics = cs.results.metrics.length > 0;
+  const [article, ...moreArticles] = articlesForCaseStudy(cs.slug);
 
   const toc = [
     { id: "problem", label: "Problem" },
     { id: "approach", label: "Approach" },
     { id: "results", label: "Results" },
+    ...(cs.demo ? [{ id: "demo", label: "Live demo" }] : []),
     { id: "tools", label: "Tools" },
     { id: "team", label: "Role & team" },
     ...(cs.faq?.length ? [{ id: "faq", label: "FAQ" }] : []),
   ];
   const Diagram = cs.diagram ? DIAGRAMS[cs.diagram] : null;
+  /** Section number for the HUD label, e.g. "04 · Tools", following the TOC order. */
+  const sectionIndex = (id: string) => String(toc.findIndex((t) => t.id === id) + 1).padStart(2, "0");
 
   const facts = [
     ...(cs.context ? [] : [{ label: "Course", value: `${cs.course.code} ${cs.course.name}` }]),
@@ -157,16 +173,73 @@ export default async function CaseStudyPage({ params }: Props) {
           >
             {cs.summary}
           </p>
-          {cs.links?.length ? (
+          {cs.links?.length || article ? (
             <ul className="rise mt-6 flex flex-wrap gap-3" style={{ "--d": "140ms" } as React.CSSProperties}>
-              {cs.links.map((l) => (
+              {article ? (
+                <li>
+                  <Link href={`/articles/${article.slug}`} className="btn btn-primary">
+                    Read the full use case <ArrowRight />
+                  </Link>
+                </li>
+              ) : null}
+              {moreArticles.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/articles/${a.slug}`} className="btn btn-ghost">
+                    {a.shortTitle} <ArrowRight />
+                  </Link>
+                </li>
+              ))}
+              {(cs.links ?? []).map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-ghost"
+                    {...trackAttrs("case_study_link_click", { case_study: cs.slug, link_type: linkType(l.href) })}
+                  >
                     {l.label} <ArrowUpRight />
                   </a>
                 </li>
               ))}
             </ul>
+          ) : null}
+          {cs.recognition ? (
+            <figure
+              className="panel rise mt-8 flex max-w-2xl items-center gap-4 p-4 sm:gap-5 sm:p-5"
+              style={{ "--d": "160ms" } as React.CSSProperties}
+            >
+              <Image
+                src={cs.recognition.image}
+                alt={`${cs.recognition.title} badge`}
+                sizes="(min-width: 640px) 112px, 88px"
+                className="size-22 shrink-0 rounded-full sm:size-28"
+              />
+              <figcaption className="min-w-0">
+                <p className="label label-cyan">Recognition</p>
+                <p className="mt-1.5 font-display text-lg leading-snug font-semibold text-ink sm:text-xl">
+                  {cs.recognition.title}
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-pretty text-soft">{cs.recognition.detail}</p>
+                {cs.recognition.href ? (
+                  <a
+                    href={cs.recognition.href}
+                    {...trackAttrs("credential_click", {
+                      issuer: "Hack2Skill",
+                      credential_name: cs.recognition.title,
+                      click_type: "recognition",
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 font-mono text-xs text-muted underline decoration-line underline-offset-4 hover:text-cyan"
+                  >
+                    See Meet the Builders
+                    <ArrowUpRight aria-hidden="true" className="size-3" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ) : null}
+              </figcaption>
+            </figure>
           ) : null}
 
           <dl
@@ -218,7 +291,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </nav>
 
           <div className="min-w-0 space-y-16 sm:space-y-20">
-            <Block id="problem" index="01 · Problem" title="The problem">
+            <Block id="problem" index={`${sectionIndex("problem")} · Problem`} title="The problem">
               <div className="max-w-3xl space-y-4">
                 {cs.problem.map((p) => (
                   <p key={p} className="text-base leading-relaxed text-pretty text-soft sm:text-lg">
@@ -228,7 +301,7 @@ export default async function CaseStudyPage({ params }: Props) {
               </div>
             </Block>
 
-            <Block id="approach" index="02 · Approach" title="The approach">
+            <Block id="approach" index={`${sectionIndex("approach")} · Approach`} title="The approach">
               {Diagram ? (
                 <div className="mb-6">
                   <Diagram />
@@ -247,7 +320,7 @@ export default async function CaseStudyPage({ params }: Props) {
               </ol>
             </Block>
 
-            <Block id="results" index="03 · Results" title={hasMetrics ? "The results" : "Results"}>
+            <Block id="results" index={`${sectionIndex("results")} · Results`} title={hasMetrics ? "The results" : "Results"}>
               {hasMetrics ? (
                 <ul className={`grid grid-cols-2 gap-4 ${cs.results.metrics.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
                   {cs.results.metrics.map((m) => (
@@ -275,7 +348,33 @@ export default async function CaseStudyPage({ params }: Props) {
               </ul>
             </Block>
 
-            <Block id="tools" index="04 · Tools" title="Tools and methods">
+            {cs.demo ? (
+              <Block id="demo" index={`${sectionIndex("demo")} · Live demo`} title="Try the app">
+                {cs.demo.note ? (
+                  <p className="max-w-3xl text-base leading-relaxed text-pretty text-soft sm:text-lg">{cs.demo.note}</p>
+                ) : null}
+                <div className="panel ticks mt-6 overflow-hidden p-0">
+                  <iframe
+                    src={`${cs.demo.url}?embed=true`}
+                    title={cs.demo.title}
+                    loading="lazy"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="block h-[640px] w-full border-0 bg-white sm:h-[820px]"
+                  />
+                </div>
+                <a
+                  href={cs.demo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost mt-5"
+                  {...trackAttrs("case_study_link_click", { case_study: cs.slug, link_type: "live_app_demo" })}
+                >
+                  Open the app in a new tab <ArrowUpRight />
+                </a>
+              </Block>
+            ) : null}
+
+            <Block id="tools" index={`${sectionIndex("tools")} · Tools`} title="Tools and methods">
               <ul className="flex flex-wrap gap-2">
                 {cs.tools.map((t) => (
                   <li key={t} className="chip">
@@ -285,7 +384,7 @@ export default async function CaseStudyPage({ params }: Props) {
               </ul>
             </Block>
 
-            <Block id="team" index="05 · Role & team" title="Role and team">
+            <Block id="team" index={`${sectionIndex("team")} · Role & team`} title="Role and team">
               <p className="max-w-3xl text-base leading-relaxed text-pretty text-soft sm:text-lg">{cs.role}</p>
               {cs.supervisor ? (
                 <p className="mt-4 text-base text-soft sm:text-lg">
@@ -320,7 +419,7 @@ export default async function CaseStudyPage({ params }: Props) {
             </Block>
 
             {cs.faq?.length ? (
-              <Block id="faq" index="06 · FAQ" title="Questions people ask">
+              <Block id="faq" index={`${sectionIndex("faq")} · FAQ`} title="Questions people ask">
                 <dl className="max-w-3xl space-y-6">
                   {cs.faq.map((f) => (
                     <div key={f.q} className="panel p-5 sm:p-6">

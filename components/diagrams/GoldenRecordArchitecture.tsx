@@ -1,5 +1,5 @@
 ﻿/**
- * Architecture of the customer golden record project (case study CS-08).
+ * Architecture of the customer golden record project (case study CS-11).
  * Inline SVG drawn with theme colour classes, so it follows the light and dark themes.
  */
 

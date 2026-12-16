@@ -728,7 +728,7 @@ to one contact only, and never makes a top company its own child.
   3. The golden record uses track A's facts.
   4. The most recent record wins legal name, not the ERP.
   5. The HubSpot sync reads before it writes, keyed by golden ID.
-- **Write-up.** Case study CS-08 on the portfolio site,
+- **Write-up.** Case study CS-11 on the portfolio site,
   `/projects/customer-golden-record-mdm-ontology`, written up from this
   README. It includes an architecture diagram that follows the site's light
   and dark themes, and an FAQ. Its structured data is Article,

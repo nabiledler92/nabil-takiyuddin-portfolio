@@ -4,8 +4,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CopyIcon, FileIcon, HashIcon, LinkedInIcon, MailIcon, SearchIcon } from "@/components/Icons";
 import { themeOptions, useThemePref } from "@/components/nav/ThemeSwitcher";
-import { OPEN_PALETTE_EVENT, sections } from "@/lib/nav";
+import { OPEN_PALETTE_EVENT, pageLinks, sections } from "@/lib/nav";
 import { setThemePref, type ThemePref } from "@/lib/theme";
+import { track } from "@/lib/track";
 import { goToSection } from "@/lib/scroll";
 
 export type PaletteCase = { slug: string; code: string; title: string; course: string };
@@ -13,6 +14,7 @@ export type PaletteCase = { slug: string; code: string; title: string; course: s
 type Action =
   | { kind: "section"; id: string }
   | { kind: "case"; slug: string }
+  | { kind: "page"; href: string }
   | { kind: "copy" }
   | { kind: "email" }
   | { kind: "linkedin" }
@@ -53,6 +55,7 @@ export function CommandPalette({
   const open = useCallback(() => {
     const d = dialogRef.current;
     if (!d || d.open) return;
+    track("command_palette_open");
     setQuery("");
     setActive(0);
     setCopied(false);
@@ -70,6 +73,15 @@ export function CommandPalette({
         keywords: `${s.short} section go jump home`,
         icon: <HashIcon />,
         action: { kind: "section", id: s.id },
+      })),
+      ...pageLinks.map<Item>((p) => ({
+        id: `page-${p.href}`,
+        group: "Navigate",
+        label: p.label,
+        hint: p.href,
+        keywords: "articles blog posts writing read long-form",
+        icon: <FileIcon />,
+        action: { kind: "page", href: p.href },
       })),
       ...cases.map<Item>((c) => ({
         id: `case-${c.slug}`,
@@ -134,6 +146,8 @@ export function CommandPalette({
   const runItem = (item: Item | undefined) => {
     if (!item) return;
     const a = item.action;
+    track("command_palette_select", { item_kind: a.kind, item_label: item.label });
+    if (a.kind === "theme") track("theme_change", { theme: a.pref });
     if (a.kind === "copy") {
       navigator.clipboard
         .writeText(email)
@@ -154,6 +168,8 @@ export function CommandPalette({
       router.push(a.id === "top" ? "/" : `/#${a.id}`);
     } else if (a.kind === "case") {
       router.push(`/projects/${a.slug}`);
+    } else if (a.kind === "page") {
+      router.push(a.href);
     } else if (a.kind === "email") {
       window.location.href = `mailto:${email}`;
     } else {

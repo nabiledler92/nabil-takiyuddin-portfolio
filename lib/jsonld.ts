@@ -1,3 +1,4 @@
+import type { Article } from "@/content/articles";
 import { profile } from "@/content/profile";
 import type { CaseStudy } from "@/content/projects";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
@@ -15,7 +16,7 @@ export function personLd() {
     jobTitle: profile.role,
     description: profile.answer,
     email: `mailto:${profile.email}`,
-    worksFor: { "@type": "Organization", name: profile.employer },
+    worksFor: { "@type": "Organization", name: profile.employer, url: profile.employerUrl },
     alumniOf: [
       { "@type": "CollegeOrUniversity", name: "Universiti Teknologi MARA (UiTM)" },
       { "@type": "CollegeOrUniversity", name: "Yarmouk University" },
@@ -86,6 +87,7 @@ export function caseStudyLd(cs: CaseStudy) {
           url: SITE_URL,
         },
         ...(contributors.length ? { contributor: contributors } : {}),
+        ...(cs.recognition ? { award: cs.recognition.title } : {}),
         isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID, url: SITE_URL, name: SITE_NAME },
       },
       ...(cs.sourceCode
@@ -121,6 +123,73 @@ export function caseStudyLd(cs: CaseStudy) {
           { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
           { "@type": "ListItem", position: 2, name: "Case studies", item: `${SITE_URL}/#work` },
           { "@type": "ListItem", position: 3, name: cs.shortTitle, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function articleLd(a: Article) {
+  const url = absoluteUrl(`/articles/${a.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        url,
+        mainEntityOfPage: url,
+        headline: a.title.length > 110 ? a.shortTitle : a.title,
+        description: a.summary,
+        inLanguage: "en",
+        keywords: a.keywords.join(", "),
+        datePublished: a.published,
+        dateModified: a.updated,
+        image: absoluteUrl(`/articles/${a.slug}/opengraph-image`),
+        author: { "@type": "Person", "@id": PERSON_ID, name: profile.name, url: SITE_URL },
+        ...(a.caseStudy ? { about: { "@id": `${absoluteUrl(`/projects/${a.caseStudy}`)}#work` } } : {}),
+        isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID, url: SITE_URL, name: SITE_NAME },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Articles", item: absoluteUrl("/articles") },
+          { "@type": "ListItem", position: 3, name: a.shortTitle, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function articlesIndexLd(list: Article[]) {
+  const url = absoluteUrl("/articles");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: "Articles",
+        inLanguage: "en",
+        isPartOf: { "@id": WEBSITE_ID },
+        author: { "@id": PERSON_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: list.map((a, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: absoluteUrl(`/articles/${a.slug}`),
+            name: a.title,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Articles", item: url },
         ],
       },
     ],
