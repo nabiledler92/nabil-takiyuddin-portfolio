@@ -59,6 +59,11 @@ export type CaseStudy = {
   /** Questions and answers shown at the end; adds FAQPage to the JSON-LD. */
   faq?: { q: string; a: string }[];
   /**
+   * A YouTube video shown in a "Watch" section before the problem; adds VideoObject to the
+   * JSON-LD. Embedded from youtube-nocookie.com, which must stay in `frame-src` in next.config.ts.
+   */
+  video?: { youtubeId: string; title: string; uploadDate: string; duration: string; note?: string };
+  /**
    * A live app embedded in a "Live demo" section of the page. The app's origin
    * must also be allowed in `frame-src` in next.config.ts, or the browser blocks it.
    */
@@ -844,6 +849,13 @@ export const caseStudies: CaseStudy[] = [
       languages: ["Python", "SQL", "SPARQL", "Turtle"],
     },
     diagram: "golden-record",
+    video: {
+      youtubeId: "sTJVF2dtGe8",
+      title: "Customer golden record: MDM + ontology reasoning, explained in 86 seconds",
+      uploadDate: "2026-12-16",
+      duration: "PT1M26S",
+      note: "The project in 86 seconds: the problem, the four steps and the results. Animated with HyperFrames, narrated with an ElevenLabs voice.",
+    },
     metaTitle: "Customer Golden Record: MDM + Ontology | Nabil Takiyuddin",
     metaDescription:
       "How I combined master data management, entity resolution and ontology reasoning to build one golden customer record across CRM, ERP and marketing tools.",

@@ -1,0 +1,4 @@
+# HyperFrames' working files: check reports, snapshots, render cache.
+.hyperframes/
+node_modules/
+*.mp4

@@ -1,0 +1,15 @@
+One customer. Three systems. Three different spellings. Sales, finance and marketing each think they know Acme.
+
+Across the three systems there are nearly two thousand records for thirteen hundred real customers. A third are duplicates, so nobody can answer a simple question: how much does Acme Group spend with us?
+
+Step one: clean the data, then match it. A probabilistic model weighs the evidence (name, registration number, address) and groups the records that belong to the same customer.
+
+Step two: reason over it. An ontology describes how companies, people and homes relate, so rules can work out each company's ultimate parent, find households, and flag records that break the rules.
+
+Step three: build one golden record. Every field takes the most trustworthy value, and keeps a note of where it came from. When sources disagree, a person checks it.
+
+Step four: send it back to the CRM. Run it again, and nothing changes.
+
+I also compared a hand-built ontology with an AI-generated one on the same data. They tied on the rules, and the hand-built one answered more questions correctly.
+
+The result: duplicates down from a third to one percent, twice as many people linked to their company, and half as many people emailed without consent. One customer, one record.
