@@ -982,7 +982,7 @@ export const caseStudies: CaseStudy[] = [
     slug: "gaza-war-research-dashboard",
     code: "CS-12",
     published: "2026-12-28",
-    updated: "2026-12-28",
+    updated: "2026-12-29",
     title: "Mapping the Gaza War: A Research Dashboard That Separates Claims from Records",
     shortTitle: "Gaza war research dashboard",
     schemaType: "CreativeWork",
@@ -997,6 +997,7 @@ export const caseStudies: CaseStudy[] = [
       caption:
         "The summary page, in Malay. Each column's height is the number of attacks the armed groups reported on Telegram at that place, from 27 October 2023 to 18 February 2026. Dashed columns are posts that name only a city or area. These are unconfirmed claims, not verified events.",
     },
+    links: [{ label: "Register to open the dashboard", href: "https://gaza.nabil-takiyuddin.dev/daftar" }],
     metaTitle: "Gaza War Research Dashboard Case Study | Nabil Takiyuddin",
     metaDescription:
       "How I built a research dashboard on the Gaza war from 23,080 public Telegram posts, 145 map layers and published accounts, keeping claims apart from records.",
@@ -1045,7 +1046,7 @@ export const caseStudies: CaseStudy[] = [
         "Nine events described in fighters' books or a soldier's diary were checked against records of Israeli military deaths. All nine matched on date and place, but only three matched in full. The other six differed on details such as numbers, ranks or how the attack happened.",
         "Claims taken from Telegram are shown apart from the main totals, because a post by an armed group is evidence that a claim was made, not that it is true.",
         "Limits: most of the Telegram material comes from one side, coverage is uneven after January 2025, and many places are known only by town. Civilian harm is far larger than this study's military focus shows, and it is not measured here.",
-        "The dashboard is not open to the public yet, so this page describes the method, shows one screen and does not link to the data.",
+        "The dashboard is in Malay and open to anyone who registers for a free account with Google or a verified email address.",
       ],
     },
     tools: [
