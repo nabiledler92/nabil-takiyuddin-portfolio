@@ -55,10 +55,12 @@ Append an object to `caseStudies` in `content/projects.ts`:
   code: "CS-06",
   title: "Full project title",
   shortTitle: "Short title",
-  schemaType: "CreativeWork",        // or "ScholarlyArticle"
+  schemaType: "CreativeWork",        // or "ScholarlyArticle" or "Article"
   course: { code: "ABC123", name: "Course name" },
   format: "Individual",
   formatLabel: "Individual project",
+  published: "2026-01-31",           // day the page goes live
+  updated: "2026-01-31",             // bump when you edit it
   metaTitle: "50 to 60 characters | Nabil Takiyuddin",
   metaDescription: "150 to 160 characters.",
   summary: "One or two sentences.",

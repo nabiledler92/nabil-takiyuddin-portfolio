@@ -29,9 +29,11 @@ export type CaseStudy = {
   /** Human-readable label, e.g. "Dissertation" or "Group project". */
   formatLabel: string;
   date?: string;
+  /** Day this page first went live on the site (YYYY-MM-DD), not when the project was done. */
+  published: string;
   /**
    * Last time this page's content changed (YYYY-MM-DD). Used as the sitemap
-   * lastmod, so bump it only when you edit this case study.
+   * lastmod and dateModified, so bump it only when you edit this case study.
    */
   updated: string;
   /** 50–60 characters. */
@@ -87,6 +89,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "kopi-sentiment-idss",
     code: "CS-01",
+    published: "2026-11-14",
     updated: "2026-11-23",
     title:
       "Machine Learning-Based Sentiment Analysis for an Intelligent Decision Support System in Malaysian Kopi F&B SMEs",
@@ -176,6 +179,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "smart-crop-recommendation",
     code: "CS-02",
+    published: "2026-11-14",
     updated: "2026-11-14",
     title:
       "Smart Crop Recommendation System: Complementing Sistem GeoTanaman by Jabatan Pertanian Malaysia",
@@ -240,6 +244,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "food-insecurity-forecasting",
     code: "CS-03",
+    published: "2026-11-14",
     updated: "2026-11-14",
     title:
       "The Rising of Food Insecurity: A Predictive Modeling for Production, Area Harvested and Yield Outcome",
@@ -317,6 +322,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "hive-vs-spark-sql",
     code: "CS-04",
+    published: "2026-11-14",
     updated: "2026-11-14",
     title: "Hive vs Spark SQL: Benchmarking Table Configurations and File Formats on Hadoop",
     shortTitle: "Hive vs Spark SQL benchmark",
@@ -368,6 +374,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "aco-auditor-scheduling",
     code: "CS-05",
+    published: "2026-11-14",
     updated: "2026-11-14",
     title: "Ant Colony Optimization for HRDC Auditor Scheduling and Routing",
     shortTitle: "ACO auditor scheduling and routing",
@@ -421,6 +428,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "myflood",
     code: "CS-06",
+    published: "2026-11-21",
     updated: "2026-12-01",
     title: "MyFlood: Flood Depth and Loss Estimates for Malaysian Small Businesses, with a Gemini Assistant",
     shortTitle: "MyFlood flood risk platform",
@@ -507,6 +515,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "sirr-male-fertility",
     code: "CS-07",
+    published: "2026-11-21",
     updated: "2026-11-21",
     title: "Sirr: A Private, Bilingual First Step into Male Fertility Care",
     shortTitle: "Sirr male fertility care prototype",
@@ -583,6 +592,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "auto-ontology-marketing-crm",
     code: "CS-08",
+    published: "2026-11-25",
     updated: "2026-11-27",
     title: "Governed Marketing Funnel Metrics on CRM Data with NVIDIA Auto Ontology, Tested for Answer Accuracy",
     shortTitle: "Auto Ontology for marketing and CRM",
@@ -671,6 +681,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "mmm-benchmark-meridian-pymc",
     code: "CS-09",
+    published: "2026-11-28",
     updated: "2026-12-01",
     title: "Can You Trust a Marketing Mix Model? Benchmarking Meridian and PyMC-Marketing",
     shortTitle: "MMM benchmark: Meridian vs PyMC-Marketing",
@@ -757,6 +768,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "gtm-lead-tracking",
     code: "CS-10",
+    published: "2026-12-08",
     updated: "2026-12-08",
     title: "Lead Tracking with Google Tag Manager: A/B Form Analytics, CRM Attribution and Offline Conversions",
     shortTitle: "GTM lead tracking and offline conversions",
@@ -831,6 +843,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "customer-golden-record-mdm-ontology",
     code: "CS-11",
+    published: "2026-12-16",
     updated: "2026-12-16",
     title: "Keeping Customer Records Consistent Across CRM, ERP and Marketing with MDM and Ontology Reasoning",
     shortTitle: "Customer golden record with MDM and ontology reasoning",
@@ -967,6 +980,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "gaza-war-research-dashboard",
     code: "CS-12",
+    published: "2026-12-28",
     updated: "2026-12-28",
     title: "Mapping the Gaza War: A Research Dashboard That Separates Claims from Records",
     shortTitle: "Gaza war research dashboard",
