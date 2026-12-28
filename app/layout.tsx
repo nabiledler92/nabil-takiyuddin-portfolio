@@ -5,11 +5,12 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Footer } from "@/components/Footer";
 import { ClickTracker } from "@/components/ClickTracker";
+import { WebMcpTools } from "@/components/WebMcpTools";
 import { RevealObserver } from "@/components/fx/RevealObserver";
 import { CommandPalette } from "@/components/nav/CommandPalette";
 import { HudNav } from "@/components/nav/HudNav";
 import { profile } from "@/content/profile";
-import { caseStudies } from "@/content/projects";
+import { caseStudies, projectTags } from "@/content/projects";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CommandPalette cases={paletteCases} email={profile.email} linkedin={profile.linkedin} />
         <RevealObserver />
         <ClickTracker />
+        <WebMcpTools topics={projectTags} />
         <Analytics />
         <SpeedInsights />
       </body>

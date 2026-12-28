@@ -108,6 +108,14 @@ scripts/      screenshots.cjs, make-icons.cjs (need Playwright)
 - The top bar shows the active section and scroll progress. Wide screens also get a side index.
 - On small screens the menu button opens a full-screen menu.
 
+## WebMCP trial (AI assistants)
+
+`components/WebMcpTools.tsx` offers one read-only tool, `find_projects`, to AI assistants in browsers that support [WebMCP](https://developer.chrome.com/docs/ai/webmcp). It searches `/projects.json`, which is built from `content/projects.ts`, so new projects are included automatically. Other browsers ignore it.
+
+- To try it: turn on `chrome://flags/#enable-webmcp-testing` in Chrome and relaunch.
+- Visitors without that flag need the site to join Chrome's WebMCP origin trial.
+- To remove it: delete `components/WebMcpTools.tsx`, `lib/findProjects.ts`, `app/projects.json/` and the `<WebMcpTools />` line in `app/layout.tsx`.
+
 ## Deploy to Vercel (personal account)
 
 Use your **personal** GitHub (`nabiledler92`) and **personal** Vercel account, not a work account.
