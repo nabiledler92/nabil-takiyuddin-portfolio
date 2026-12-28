@@ -269,6 +269,28 @@ export default async function CaseStudyPage({ params }: Props) {
             ))}
             {facts.length % 2 ? <div aria-hidden="true" className="bg-deep/95 lg:hidden" /> : null}
           </dl>
+
+          {cs.screenshot ? (
+            <figure className="rise mt-10" style={{ "--d": "220ms" } as React.CSSProperties}>
+              <a
+                href={cs.screenshot.image.src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="panel ticks block overflow-hidden p-0"
+              >
+                <Image
+                  src={cs.screenshot.image}
+                  alt={cs.screenshot.alt}
+                  sizes="(min-width: 1180px) 1116px, 100vw"
+                  className="h-auto w-full"
+                />
+                <span className="sr-only">(opens the full-size picture in a new tab)</span>
+              </a>
+              <figcaption className="mt-4 max-w-3xl text-sm leading-relaxed text-pretty text-muted">
+                {cs.screenshot.caption}
+              </figcaption>
+            </figure>
+          ) : null}
         </header>
 
         <div className="mt-16 grid gap-12 sm:mt-20 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-16">
