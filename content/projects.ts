@@ -7,6 +7,7 @@
  */
 
 import type { StaticImageData } from "next/image";
+import gazaDashboardSummary from "@/public/images/projects/gaza-dashboard-summary.webp";
 import genaiApacBuilder2026 from "@/public/images/badges/google-genai-apac-builder-2026.webp";
 
 export type ProjectTag = "ML" | "Data Engineering" | "BI" | "Statistics" | "Optimisation";
@@ -70,6 +71,8 @@ export type CaseStudy = {
   demo?: { url: string; title: string; note?: string };
   /** An award or recognition for this project, shown as a badge under the page intro. */
   recognition?: { title: string; detail: string; image: StaticImageData; href?: string };
+  /** A picture of the finished work, shown full width under the page intro. */
+  screenshot?: { image: StaticImageData; alt: string; caption: string };
   tags: ProjectTag[];
   keywords: string[];
 };
@@ -973,6 +976,12 @@ export const caseStudies: CaseStudy[] = [
     formatLabel: "Individual project",
     date: "December 2026",
     context: { label: "Purpose", value: "Research and education" },
+    screenshot: {
+      image: gazaDashboardSummary,
+      alt: "Summary page of the dashboard in Malay: a tilted map of the Gaza Strip with a blue column at each place, the tallest labelled Khan Younis 637, Jabalia 582, Netzarim 375, Gaza City 332 and Rafah 233.",
+      caption:
+        "The summary page, in Malay. Each column's height is the number of attacks the armed groups reported on Telegram at that place, from 27 October 2023 to 18 February 2026. Dashed columns are posts that name only a city or area. These are unconfirmed claims, not verified events.",
+    },
     metaTitle: "Gaza War Research Dashboard Case Study | Nabil Takiyuddin",
     metaDescription:
       "How I built a research dashboard on the Gaza war from 23,080 public Telegram posts, 145 map layers and published accounts, keeping claims apart from records.",
@@ -1021,7 +1030,7 @@ export const caseStudies: CaseStudy[] = [
         "Nine events described in fighters' books or a soldier's diary were checked against records of Israeli military deaths. All nine matched on date and place, but only three matched in full. The other six differed on details such as numbers, ranks or how the attack happened.",
         "Claims taken from Telegram are shown apart from the main totals, because a post by an armed group is evidence that a claim was made, not that it is true.",
         "Limits: most of the Telegram material comes from one side, coverage is uneven after January 2025, and many places are known only by town. Civilian harm is far larger than this study's military focus shows, and it is not measured here.",
-        "The dashboard is not open to the public yet, so this page describes the method and does not link to the data.",
+        "The dashboard is not open to the public yet, so this page describes the method, shows one screen and does not link to the data.",
       ],
     },
     tools: [
