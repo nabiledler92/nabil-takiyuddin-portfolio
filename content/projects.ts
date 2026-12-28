@@ -961,6 +961,115 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
   },
+  {
+    slug: "gaza-war-research-dashboard",
+    code: "CS-12",
+    updated: "2026-12-28",
+    title: "Mapping the Gaza War: A Research Dashboard That Separates Claims from Records",
+    shortTitle: "Gaza war research dashboard",
+    schemaType: "CreativeWork",
+    course: { code: "Independent research", name: "Gaza war dashboard" },
+    format: "Individual",
+    formatLabel: "Individual project",
+    date: "December 2026",
+    context: { label: "Purpose", value: "Research and education" },
+    metaTitle: "Gaza War Research Dashboard Case Study | Nabil Takiyuddin",
+    metaDescription:
+      "How I built a research dashboard on the Gaza war from 23,080 public Telegram posts, 145 map layers and published accounts, keeping claims apart from records.",
+    summary:
+      "An independent research project that brings maps, daily statistics, public Telegram posts and published accounts of the Gaza war into one database and one interactive dashboard. Its main rule is that a claim by either side is shown as a claim, with its source, and is never mixed into confirmed records.",
+    highlight: { value: "23,080", label: "public Telegram posts archived" },
+    problem: [
+      "Information about the Gaza war is scattered across Arabic Telegram channels, map projects, official statements, news reports and books. Each covers part of the picture, and most come from one side. Posts are deleted, dates disagree, and the same event is often reported with different numbers.",
+      "I had already been collecting maps and statistics by hand for a study of the war. This project asks how to combine that material with public sources so a general reader can follow events over time, see where each figure comes from, and tell a claim from a record.",
+    ],
+    approach: [
+      {
+        title: "Collect public sources",
+        text: "Archived posts from ten public Telegram channels, from 1 September 2023 onwards, next to my own spreadsheets, an ArcGIS map and published documents. The scripts only read; they never join groups or post.",
+      },
+      {
+        title: "Turn Arabic text into data",
+        text: "Rule-based Arabic parsers pull the date, place, group and type of claim out of each post and keep the link to the original. Claims go through a review list, and any without a decision stay off the dashboard.",
+      },
+      {
+        title: "Keep one master database",
+        text: "Everything is loaded into PostgreSQL on Supabase. A compare step shows where the database and the source files differ, and an import stops rather than overwrite edits made in the database.",
+      },
+      {
+        title: "Map it over time",
+        text: "145 map layers sit behind a timeline slider. Layers older than 30 days fade, and areas traced from published map images are marked as approximate.",
+      },
+      {
+        title: "Link events and accounts",
+        text: "An ontology of 95 entities and 148 relations connects units, places, tactics and ideas from seven documents. Every relation records its source, page and side.",
+      },
+      {
+        title: "Protect people and access",
+        text: "Names of the dead and of people accused in posts are left out. The dashboard sits behind a login, with two-step login for the administrator.",
+      },
+    ],
+    results: {
+      metrics: [
+        { value: "23,080", label: "Posts archived", note: "10 public channels" },
+        { value: "145", label: "Map layers", note: "2,788 map features" },
+        { value: "148", label: "Sourced relations", note: "95 entities, 7 documents" },
+        { value: "3 of 9", label: "Accounts fully matched", note: "The other 6 matched in part" },
+      ],
+      notes: [
+        "The result is an interactive dashboard in Malay: a summary page and ten chapters covering the battlefield, both sides' forces, tunnels, losses, internal security, first-person accounts, the ontology, an urban warfare model and an assessment.",
+        "Nine events described in fighters' books or a soldier's diary were checked against records of Israeli military deaths. All nine matched on date and place, but only three matched in full. The other six differed on details such as numbers, ranks or how the attack happened.",
+        "Claims taken from Telegram are shown apart from the main totals, because a post by an armed group is evidence that a claim was made, not that it is true.",
+        "Limits: most of the Telegram material comes from one side, coverage is uneven after January 2025, and many places are known only by town. Civilian harm is far larger than this study's military focus shows, and it is not measured here.",
+        "The dashboard is not open to the public yet, so this page describes the method and does not link to the data.",
+      ],
+    },
+    tools: [
+      "Python",
+      "PostgreSQL",
+      "Supabase",
+      "Telethon",
+      "Arabic text parsing",
+      "GeoJSON",
+      "ArcGIS",
+      "Leaflet",
+      "Chart.js",
+      "Ontology modelling",
+      "Lanchester models",
+      "JavaScript",
+      "Vercel",
+    ],
+    role: "Solo project: collected the original maps and statistics, set the research questions and the rules for sources, and designed and built the data pipeline, database, dashboard and login, with Claude Code as a coding assistant.",
+    tags: ["Data Engineering", "BI", "Statistics"],
+    keywords: [
+      "Gaza war research",
+      "conflict data",
+      "open-source intelligence",
+      "OSINT",
+      "Telegram data analysis",
+      "Arabic text processing",
+      "conflict mapping",
+      "ontology",
+      "source verification",
+      "urban warfare model",
+      "Supabase",
+      "Leaflet",
+    ],
+    faq: [
+      {
+        q: "What is this project for?",
+        a: "Research and education. It documents how public information about the war can be collected, compared and shown with its sources. It is not operational information, and including a claim or a source does not mean endorsing it.",
+      },
+      {
+        q: "How are claims kept apart from confirmed figures?",
+        a: "Each claim keeps a link to the post it came from. Claims are reviewed before they appear, labelled as claims, and never added to the study's main totals. Where a record exists, the two are shown side by side, including where they disagree.",
+      },
+      {
+        q: "Does it identify individuals?",
+        a: "The project copies leave out the names of people killed and of private people accused in posts. Publicly known leaders appear only where a group is known by their name.",
+      },
+    ],
+  },
 ];
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
