@@ -79,6 +79,8 @@ export function caseStudyLd(cs: CaseStudy) {
         description: cs.summary,
         inLanguage: "en",
         keywords: cs.keywords.join(", "),
+        datePublished: cs.published,
+        dateModified: cs.updated,
         image: absoluteUrl(`/projects/${cs.slug}/opengraph-image`),
         author: {
           "@type": "Person",

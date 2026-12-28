@@ -48,6 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_MY",
       title: cs.metaTitle,
       description: cs.metaDescription,
+      publishedTime: cs.published,
+      modifiedTime: cs.updated,
       authors: [profile.name],
     },
     twitter: { card: "summary_large_image", title: cs.metaTitle, description: cs.metaDescription },
