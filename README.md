@@ -112,9 +112,9 @@ scripts/      screenshots.cjs, make-icons.cjs (need Playwright)
 
 `components/WebMcpTools.tsx` offers one read-only tool, `find_projects`, to AI assistants in browsers that support [WebMCP](https://developer.chrome.com/docs/ai/webmcp). It searches `/projects.json`, which is built from `content/projects.ts`, so new projects are included automatically. Other browsers ignore it.
 
-- To try it: turn on `chrome://flags/#enable-webmcp-testing` in Chrome and relaunch.
-- Visitors without that flag need the site to join Chrome's WebMCP origin trial.
-- To remove it: delete `components/WebMcpTools.tsx`, `lib/findProjects.ts`, `app/projects.json/` and the `<WebMcpTools />` line in `app/layout.tsx`.
+- The live site is in Chrome's WebMCP origin trial through `WEBMCP_TRIAL_TOKEN` in `app/layout.tsx`. The token expires on 25 May 2027; renew it under My Registrations at [Chrome Origin Trials](https://developer.chrome.com/origintrials/). An expired token only turns this feature off.
+- To try it locally or on a preview: turn on `chrome://flags/#enable-webmcp-testing` in Chrome and relaunch.
+- To remove it: delete `components/WebMcpTools.tsx`, `lib/findProjects.ts`, `app/projects.json/` and the `<WebMcpTools />` line and `WEBMCP_TRIAL_TOKEN` in `app/layout.tsx`.
 
 ## Deploy to Vercel (personal account)
 

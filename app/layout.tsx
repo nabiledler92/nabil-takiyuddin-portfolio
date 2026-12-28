@@ -19,6 +19,13 @@ import "./globals.css";
 /** Google Tag Manager container. Unset locally and on previews so test traffic stays out of reports. */
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
+/**
+ * Chrome's WebMCP origin trial, which turns on <WebMcpTools /> for visitors. Public by design and
+ * valid only on https://nabil-takiyuddin.dev. Expires 2027-05-25; renew or remove it (see README).
+ */
+const WEBMCP_TRIAL_TOKEN =
+  "AszuO00vFqKirRGcEd7WUaR9+NxXyxq9qVjGBUcSUzIlVYEwvAj0p7i4iY5VQKMN4oIg9AxQUmxl6ITggu9xTwkAAABUeyJvcmlnaW4iOiJodHRwczovL25hYmlsLXRha2l5dWRkaW4uZGV2OjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MTEyMDMyMDB9";
+
 const grotesk = localFont({
   src: "./fonts/space-grotesk-latin-wght-normal.woff2",
   weight: "300 700",
@@ -72,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${grotesk.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head>
+        <meta httpEquiv="origin-trial" content={WEBMCP_TRIAL_TOKEN} />
         {/* Before first paint: marks JS as available (scroll reveals only hide content when they can also
             show it) and applies the saved Light / Dark / System theme so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
