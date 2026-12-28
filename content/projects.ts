@@ -90,7 +90,7 @@ export const caseStudies: CaseStudy[] = [
     slug: "kopi-sentiment-idss",
     code: "CS-01",
     published: "2026-11-14",
-    updated: "2026-11-23",
+    updated: "2026-12-28",
     title:
       "Machine Learning-Based Sentiment Analysis for an Intelligent Decision Support System in Malaysian Kopi F&B SMEs",
     shortTitle: "Kopi sentiment analysis and decision support",
@@ -100,10 +100,10 @@ export const caseStudies: CaseStudy[] = [
     formatLabel: "Master's dissertation",
     metaTitle: "Kopi Sentiment Analysis IDSS Case Study | Nabil Takiyuddin",
     metaDescription:
-      "Master's dissertation: sentiment analysis of 1,000+ Kopi Kenangan reviews, comparing six classifiers. Logistic Regression with SMOTE reached 92.9% accuracy.",
+      "Master's dissertation: sentiment analysis of 1,000+ Kopi Kenangan reviews, comparing six classifiers. Logistic Regression with SMOTE reached 92.5% accuracy.",
     summary:
       "A Master of Data Science dissertation that classifies sentiment in 1,000+ code-switched Malay-English customer reviews (Kopi Kenangan case study) and turns the results into a Streamlit decision-support app with an LLM business-analyst agent.",
-    highlight: { value: "92.9%", label: "accuracy, Logistic Regression + SMOTE" },
+    highlight: { value: "92.5%", label: "accuracy, Logistic Regression + SMOTE" },
     problem: [
       "Independent kopi F&B SMEs account for roughly 92% of Malaysia's 136,453 F&B establishments. Their customers leave reviews constantly, but the reviews are written in informal, code-switched Malay-English that is hard to read at scale.",
       "The dissertation asks whether machine-learning sentiment analysis can turn those reviews into an intelligent decision support system (IDSS) for kopi F&B SMEs, using Kopi Kenangan as the case study.",
@@ -123,19 +123,20 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: "Decision-support app",
-        text: "Built a Streamlit decision-support app in which the open-source Qwen 2.5 72B LLM (Hugging Face) acts as an AI business-analyst agent.",
+        text: "Built a Streamlit decision-support app in which the open-source Qwen 2.5 7B LLM (Hugging Face) acts as an AI business-analyst agent.",
       },
     ],
     results: {
       metrics: [
-        { value: "92.9%", label: "Best accuracy", note: "Logistic Regression with SMOTE" },
+        { value: "92.5%", label: "Selected model accuracy", note: "Logistic Regression with SMOTE, tuned" },
         { value: "20", label: "Model-condition results", note: "Across 5 experiments" },
         { value: "6", label: "Classifiers compared" },
         { value: "1,000+", label: "Customer reviews analysed" },
       ],
       notes: [
-        "Logistic Regression with SMOTE was selected as the best model, reaching 92.9% accuracy (weighted F1 0.926) in sentiment classification.",
-        "The work is delivered as a Streamlit decision-support app with Qwen 2.5 72B acting as an AI business-analyst agent.",
+        "Logistic Regression with SMOTE and hyperparameter tuning was selected as the best model, reaching 92.5% accuracy (weighted F1 0.917) in sentiment classification.",
+        "The work is delivered as a Streamlit decision-support app with Qwen 2.5 7B acting as an AI business-analyst agent.",
+        "The live apps linked here differ from the dissertation: they run the untuned version of the model (92.9% accuracy) and Qwen 2.5 72B.",
         "An extended abstract was prepared for PEERS 2026.",
       ],
     },
@@ -143,7 +144,7 @@ export const caseStudies: CaseStudy[] = [
       "Python",
       "Streamlit",
       "Hugging Face",
-      "Qwen 2.5 72B",
+      "Qwen 2.5 7B",
       "SMOTE",
       "Logistic Regression",
       "Naive Bayes",
@@ -173,7 +174,7 @@ export const caseStudies: CaseStudy[] = [
       "SMOTE",
       "Logistic Regression",
       "Streamlit",
-      "Qwen 2.5 72B",
+      "Qwen 2.5 7B",
     ],
   },
   {
