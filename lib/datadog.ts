@@ -1,5 +1,6 @@
 import { datadogRum, type RumInitConfiguration } from "@datadog/browser-rum";
 import { nextjsPlugin } from "@datadog/browser-rum-nextjs";
+import { SITE_URL } from "@/lib/site";
 
 const applicationId = process.env.NEXT_PUBLIC_DD_RUM_APPLICATION_ID;
 const clientToken = process.env.NEXT_PUBLIC_DD_RUM_CLIENT_TOKEN;
@@ -19,12 +20,15 @@ const removeQueryStrings: NonNullable<RumInitConfiguration["beforeSend"]> = (eve
 
 /**
  * Datadog Real User Monitoring: page loads, requests, clicks and errors per visit.
- * Off unless both NEXT_PUBLIC_DD_RUM_* variables are set at build time.
+ * Off unless both NEXT_PUBLIC_DD_RUM_* variables are set at build time, and only on the
+ * SITE_URL host: bots open each deployment's .vercel.app address and would count as visits.
+ * To test locally, also set NEXT_PUBLIC_SITE_URL to the local address.
  *
  * The site (US1) must match the Datadog host in the CSP in next.config.ts.
  */
 export function initDatadog() {
   if (!applicationId || !clientToken) return;
+  if (window.location.hostname !== new URL(SITE_URL).hostname) return;
 
   datadogRum.init({
     applicationId,
