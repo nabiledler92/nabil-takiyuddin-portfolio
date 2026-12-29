@@ -28,6 +28,8 @@ const IMG_ANY = "https:";
 // Microsoft Clarity (loaded through GTM): tag loader on www.clarity.ms, script on scripts.clarity.ms,
 // data collection on *.clarity.ms, and c.bing.com for Clarity's cookie sync.
 const CLARITY = "https://*.clarity.ms https://c.bing.com";
+// Datadog Real User Monitoring intake for the US1 site (see lib/datadog.ts).
+const DATADOG = "https://browser-intake-datadoghq.com";
 // Live app embedded on the kopi-sentiment-idss case study (content/projects.ts `demo`).
 // It allows being framed by this site through its own frame-ancestors policy.
 const EMBEDDED_DEMOS = "https://idss.nabil-takiyuddin.dev";
@@ -40,7 +42,7 @@ const csp = [
   `style-src 'self' 'unsafe-inline' ${GTM_PREVIEW} https://fonts.googleapis.com`,
   `img-src 'self' data: blob: ${IMG_ANY}`,
   "font-src 'self' https://fonts.gstatic.com",
-  `connect-src 'self' ${GTM} ${GA} ${GOOGLE} ${CLARITY}`,
+  `connect-src 'self' ${GTM} ${GA} ${GOOGLE} ${CLARITY} ${DATADOG}`,
   `frame-src ${GTM} ${EMBEDDED_DEMOS} ${YOUTUBE}`,
   "manifest-src 'self'",
   "object-src 'none'",

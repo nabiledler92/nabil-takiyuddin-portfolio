@@ -1,6 +1,8 @@
 // Sentry in the browser. Errors only: no tracing or session replay, which keeps
 // the bundle small and the free Developer plan's quota for real errors.
 import * as Sentry from "@sentry/nextjs";
+import { onRouterTransitionStart as datadogRouterTransitionStart } from "@datadog/browser-rum-nextjs";
+import { initDatadog } from "@/lib/datadog";
 import { sentryDataCollection } from "@/lib/sentry-privacy";
 
 Sentry.init({
@@ -16,4 +18,10 @@ Sentry.init({
   dataCollection: sentryDataCollection,
 });
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+initDatadog();
+
+// Next.js allows one export with this name, so it notifies both tools.
+export function onRouterTransitionStart(...args: Parameters<typeof Sentry.captureRouterTransitionStart>) {
+  Sentry.captureRouterTransitionStart(...args);
+  datadogRouterTransitionStart(args[0]);
+}
