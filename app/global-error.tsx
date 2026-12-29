@@ -1,12 +1,14 @@
 "use client";
 
+import { addNextjsError } from "@datadog/browser-rum-nextjs";
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 
-/** Last-resort error screen for errors in the root layout. Reports them to Sentry. */
+/** Last-resort error screen for errors in the root layout. Reports them to Sentry and Datadog. */
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => {
     Sentry.captureException(error);
+    addNextjsError(error);
   }, [error]);
 
   return (

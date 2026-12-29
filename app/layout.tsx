@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleTagManager } from "@next/third-parties/google";
+import { DatadogAppRouter } from "@datadog/browser-rum-nextjs";
 import { Footer } from "@/components/Footer";
 import { ClickTracker } from "@/components/ClickTracker";
 import { WebMcpTools } from "@/components/WebMcpTools";
@@ -107,6 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WebMcpTools topics={projectTags} />
         <Analytics />
         <SpeedInsights />
+        <DatadogAppRouter />
       </body>
     </html>
   );
