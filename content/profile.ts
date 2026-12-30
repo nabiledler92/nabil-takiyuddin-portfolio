@@ -157,8 +157,8 @@ export const education: Education[] = [
     note: "13 courses. Dissertation: Machine Learning-Based Sentiment Analysis for an Intelligent Decision Support System in Malaysian Kopi F&B SMEs.",
     details: [
       "Analyzed 1,000+ customer reviews in a Kopi Kenangan case study, comparing 20 models across 5 experiments.",
-      "Selected Logistic Regression with SMOTE as the best model, reaching about 92.5% accuracy in sentiment classification.",
-      "Built a Streamlit decision-support app with the open-source Qwen 2.5 7B LLM (Hugging Face) acting as an AI business analyst agent.",
+      "Selected Logistic Regression with SMOTE as the best model, reaching 92.9% accuracy in sentiment classification.",
+      "Built a Streamlit decision-support app with the open-source Qwen 2.5 72B LLM (Hugging Face) acting as an AI business analyst agent.",
     ],
   },
   {

@@ -85,7 +85,7 @@ export const skillGroups: SkillGroup[] = [
       "R",
       "JavaScript",
       "Streamlit",
-      "Hugging Face (Qwen 2.5 7B)",
+      "Hugging Face (Qwen 2.5 72B)",
       "Agentic AI tools for workflow and report automation",
       "Claude",
     ],
