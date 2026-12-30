@@ -8,8 +8,9 @@ import { Frequency } from "checkly/constructs";
  *   npx checkly test --record   run every check once in the Checkly cloud
  *   npx checkly deploy          create or update the checks in Checkly
  *
- * 5 checks every 30 minutes from 1 location is about 7,200 runs a month,
- * which stays inside the Hobby plan's API check allowance.
+ * 5 API checks every 30 minutes from 1 location is about 7,200 runs a month,
+ * which stays inside the Hobby plan's API check allowance (10,000). The browser
+ * check runs every 3 hours, about 250 of the plan's 1,000 browser runs a month.
  */
 export default defineConfig({
   projectName: "nabil-takiyuddin.dev monitoring",
