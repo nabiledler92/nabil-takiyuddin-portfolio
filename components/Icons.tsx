@@ -45,6 +45,17 @@ export const LinkedInIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" />
   </svg>
 );
+export const CodeIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
+  </svg>
+);
+export const KaggleIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M7 3v18M17 7l-10 9M10.5 13 17 21" />
+  </svg>
+);
+export const profileIcons = { google_developer: CodeIcon, kaggle: KaggleIcon };
 export const CopyIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}>
     <rect x="9" y="9" width="11" height="11" rx="2" />

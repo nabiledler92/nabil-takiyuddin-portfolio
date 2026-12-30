@@ -104,7 +104,7 @@ scripts/      screenshots.cjs, make-icons.cjs (need Playwright)
 
 ## Navigation and shortcuts
 
-- `Cmd/Ctrl + K` or `/` opens the command palette: jump to any section or case study, copy the email address, open LinkedIn.
+- `Cmd/Ctrl + K` or `/` opens the command palette: jump to any section or case study, copy the email address, open LinkedIn, Google Developer or Kaggle.
 - Arrow keys move, `Enter` selects, `Esc` closes.
 - The top bar shows the active section and scroll progress. Wide screens also get a side index.
 - On small screens the menu button opens a full-screen menu.
@@ -142,7 +142,7 @@ After launch: add the site to Google Search Console and Bing Webmaster Tools and
 ## Privacy rules for this site
 
 - Do not add a phone number, student ID or the resume PDF to the repository or `public/`.
-- Public contact details are the email address, LinkedIn and the contact form only.
+- Public contact details are the email address, LinkedIn, Google Developer, Kaggle and the contact form only.
 
 ## Fonts
 

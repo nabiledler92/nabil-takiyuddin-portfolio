@@ -2,13 +2,14 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { CopyIcon, FileIcon, HashIcon, LinkedInIcon, MailIcon, SearchIcon } from "@/components/Icons";
+import { CopyIcon, FileIcon, HashIcon, LinkedInIcon, MailIcon, SearchIcon, profileIcons } from "@/components/Icons";
 import { themeOptions, useThemePref } from "@/components/nav/ThemeSwitcher";
 import { OPEN_PALETTE_EVENT, pageLinks, sections } from "@/lib/nav";
 import { setThemePref, type ThemePref } from "@/lib/theme";
 import { track } from "@/lib/track";
 import { goToSection } from "@/lib/scroll";
 
+export type PaletteProfile = { id: keyof typeof profileIcons; name: string; url: string };
 export type PaletteCase = { slug: string; code: string; title: string; course: string };
 
 type Action =
@@ -18,6 +19,7 @@ type Action =
   | { kind: "copy" }
   | { kind: "email" }
   | { kind: "linkedin" }
+  | { kind: "profile"; url: string }
   | { kind: "theme"; pref: ThemePref };
 
 type Item = {
@@ -34,10 +36,12 @@ export function CommandPalette({
   cases,
   email,
   linkedin,
+  profiles,
 }: {
   cases: PaletteCase[];
   email: string;
   linkedin: string;
+  profiles: readonly PaletteProfile[];
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -119,6 +123,18 @@ export function CommandPalette({
         icon: <LinkedInIcon />,
         action: { kind: "linkedin" },
       },
+      ...profiles.map<Item>((p) => {
+        const Icon = profileIcons[p.id];
+        return {
+          id: `profile-${p.id}`,
+          group: "Actions",
+          label: `Open ${p.name} profile`,
+          hint: "new tab",
+          keywords: "social connect profile",
+          icon: <Icon />,
+          action: { kind: "profile", url: p.url },
+        };
+      }),
       ...themeOptions.map<Item>(({ value, label, Icon }) => ({
         id: `theme-${value}`,
         group: "Theme",
@@ -129,7 +145,7 @@ export function CommandPalette({
         action: { kind: "theme", pref: value },
       })),
     ],
-    [cases, email, themePref],
+    [cases, email, profiles, themePref],
   );
 
   const filtered = useMemo(() => {
@@ -172,6 +188,8 @@ export function CommandPalette({
       router.push(a.href);
     } else if (a.kind === "email") {
       window.location.href = `mailto:${email}`;
+    } else if (a.kind === "profile") {
+      window.open(a.url, "_blank", "noopener,noreferrer");
     } else {
       window.open(linkedin, "_blank", "noopener,noreferrer");
     }

@@ -9,7 +9,7 @@ export const profile = {
    * studies: bump it when you edit profile, experience, skills or badges. Used
    * as dateModified in the JSON-LD and for the sitemap lastmod.
    */
-  updated: "2026-12-01",
+  updated: "2026-12-30",
   name: "Nabil Takiyuddin",
   role: "MarTech & Analytics Manager",
   employer: "ReMotive Media",
@@ -25,6 +25,21 @@ export const profile = {
   linkedinLabel: "linkedin.com/in/nabil-takiyuddin-",
   /** Only used in the JSON-LD (sameAs). */
   github: "https://github.com/nabiledler92",
+  /** Other public profiles: contact section, footer, command palette, llms.txt and JSON-LD (sameAs). */
+  profiles: [
+    {
+      id: "google_developer",
+      name: "Google Developer",
+      label: "Badges and learning profile",
+      url: "https://me.developers.google.com/u/108731640885852802864",
+    },
+    {
+      id: "kaggle",
+      name: "Kaggle",
+      label: "nabiltakiyuddin",
+      url: "https://www.kaggle.com/nabiltakiyuddin",
+    },
+  ],
   pitch:
     "I connect marketing technology, digital analytics, data engineering and applied AI: CRM and automation platforms, data pipelines, BigQuery models, automated dashboards and AI-assisted workflows.",
   /** Plain, fact-first answer to "who is Nabil Takiyuddin?" shown near the top of the home page. */
