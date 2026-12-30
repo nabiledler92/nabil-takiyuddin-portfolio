@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
+import { formatDay } from "@/components/articles/ArticleParts";
 import { JsonLd } from "@/components/JsonLd";
 import { articles } from "@/content/articles";
 import { profile } from "@/content/profile";
@@ -101,7 +102,7 @@ export default function ArticlesIndex() {
                     <span aria-hidden="true" className="text-line-strong">
                       /
                     </span>
-                    <span>{a.date}</span>
+                    <time dateTime={a.published}>{formatDay(a.published)}</time>
                     {cs ? (
                       <>
                         <span aria-hidden="true" className="text-line-strong">

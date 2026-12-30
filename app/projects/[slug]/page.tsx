@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { articlesForCaseStudy } from "@/content/articles";
 import { profile } from "@/content/profile";
 import { caseContext, caseStudies, getCaseStudy } from "@/content/projects";
-import { caseStudyLd } from "@/lib/jsonld";
+import { caseStudyLd, dateTime } from "@/lib/jsonld";
 import { SITE_NAME } from "@/lib/site";
 import { trackAttrs } from "@/lib/track";
 
@@ -48,8 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_MY",
       title: cs.metaTitle,
       description: cs.metaDescription,
-      publishedTime: cs.published,
-      modifiedTime: cs.updated,
+      publishedTime: dateTime(cs.published),
+      modifiedTime: dateTime(cs.updated),
       authors: [profile.name],
     },
     twitter: { card: "summary_large_image", title: cs.metaTitle, description: cs.metaDescription },
