@@ -40,7 +40,7 @@ export function Impact() {
               {a.metrics.map((m) => (
                 <div key={m.label}>
                   <p
-                    className={`num-gradient font-display leading-none font-semibold tracking-[-0.04em] ${
+                    className={`fx-host num-gradient font-display leading-none font-semibold tracking-[-0.04em] ${
                       a.metrics.length === 3
                         ? "text-[2.1rem] sm:text-6xl"
                         : a.metrics.length === 2

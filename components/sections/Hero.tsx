@@ -33,12 +33,12 @@ export function Hero() {
             className="mt-6 font-display text-[clamp(3.1rem,13.5vw,6.75rem)] leading-[0.92] font-semibold tracking-[-0.045em] text-ink"
           >
             <span className="block">Nabil</span>{" "}
-            <span className="text-gradient block pb-2">
+            <span className="fx-host text-gradient block pb-2">
               <Decode text="Takiyuddin" delay={250} duration={850} />
             </span>
           </h1>
 
-          <p className="caret mt-5 font-mono text-sm tracking-[0.14em] text-cyan uppercase sm:text-base">
+          <p className="fx-host caret mt-5 font-mono text-sm tracking-[0.14em] text-cyan uppercase sm:text-base">
             <Decode text={profile.role} delay={700} duration={900} />
           </p>
 

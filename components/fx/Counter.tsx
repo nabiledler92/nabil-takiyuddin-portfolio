@@ -12,8 +12,10 @@ type Props = {
 const fmt = new Intl.NumberFormat("en-US");
 
 /**
- * Animated metric counter. The final value is server-rendered, so crawlers and
- * no-JS visitors always see the real number. The count-up runs once on scroll.
+ * Animated metric counter. The final value stays in the DOM the whole time, so
+ * crawlers always read the real number, even mid-animation. The count-up runs
+ * once on scroll and is drawn over it from the `data-fx` attribute (see "Text
+ * effects" in globals.css). The parent element needs the `fx-host` class.
  */
 export function Counter({ value, prefix = "", suffix = "", className }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -32,13 +34,19 @@ export function Counter({ value, prefix = "", suffix = "", className }: Props) {
         if (!entry.isIntersecting || started) return;
         started = true;
         io.disconnect();
-        const t0 = performance.now();
+        // Timed from the first frame: performance.now() can be ahead of the frame clock.
+        let t0: number | undefined;
         const dur = 1400;
         const tick = (now: number) => {
-          const p = Math.min(1, (now - t0) / dur);
+          t0 ??= now;
+          const p = Math.min(1, Math.max(0, (now - t0) / dur));
           const eased = 1 - Math.pow(1 - p, 4);
-          el.textContent = `${prefix}${fmt.format(Math.round(value * eased))}${suffix}`;
-          if (p < 1) raf = requestAnimationFrame(tick);
+          if (p < 1) {
+            el.dataset.fx = `${prefix}${fmt.format(Math.round(value * eased))}${suffix}`;
+            raf = requestAnimationFrame(tick);
+          } else {
+            delete el.dataset.fx;
+          }
         };
         raf = requestAnimationFrame(tick);
       },
@@ -48,9 +56,9 @@ export function Counter({ value, prefix = "", suffix = "", className }: Props) {
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
-      el.textContent = final;
+      delete el.dataset.fx;
     };
-  }, [value, prefix, suffix, final]);
+  }, [value, prefix, suffix]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className ?? ""}`}>
