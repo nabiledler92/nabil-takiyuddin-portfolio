@@ -5,8 +5,10 @@ import { useEffect, useRef } from "react";
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/<>_";
 
 /**
- * Decode / scramble reveal. The real text is server-rendered; the scramble runs
- * briefly on the client and always ends on the real text.
+ * Decode / scramble reveal. The real text stays in the DOM the whole time, so
+ * crawlers that render the page never read scrambled characters. The scramble is
+ * drawn over it from the `data-fx` attribute (see "Text effects" in globals.css).
+ * The parent element needs the `fx-host` class.
  */
 export function Decode({
   text,
@@ -38,9 +40,12 @@ export function Decode({
           const ch = text[i];
           out += ch === " " || ch === "&" ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
         }
-        el.textContent = out;
-        if (p < 1) raf = requestAnimationFrame(step);
-        else el.textContent = text;
+        if (p < 1) {
+          el.dataset.fx = out;
+          raf = requestAnimationFrame(step);
+        } else {
+          delete el.dataset.fx;
+        }
       };
       raf = requestAnimationFrame(step);
     }, delay);
@@ -48,7 +53,7 @@ export function Decode({
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
-      el.textContent = text;
+      delete el.dataset.fx;
     };
   }, [text, delay, duration]);
 

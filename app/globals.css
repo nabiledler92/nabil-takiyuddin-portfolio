@@ -176,23 +176,55 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(100deg, #f2f8ff 0%, #9be9ff 45%, #4fe3ff 70%, #a394ff 100%);
+  --fx-fill: linear-gradient(100deg, #f2f8ff 0%, #9be9ff 45%, #4fe3ff 70%, #a394ff 100%);
+  background: var(--fx-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 [data-theme="light"] .text-gradient {
-  background-image: linear-gradient(100deg, #0a1526 0%, #0b4f7a 45%, #016f99 70%, #5b47d6 100%);
+  --fx-fill: linear-gradient(100deg, #0a1526 0%, #0b4f7a 45%, #016f99 70%, #5b47d6 100%);
 }
 
 .num-gradient {
-  background: linear-gradient(180deg, #ffffff 10%, #8eeaff 70%, #39c8ee 100%);
+  --fx-fill: linear-gradient(180deg, #ffffff 10%, #8eeaff 70%, #39c8ee 100%);
+  background: var(--fx-fill);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 [data-theme="light"] .num-gradient {
-  background-image: linear-gradient(180deg, #0a1526 10%, #0b5d86 70%, #016f99 100%);
+  --fx-fill: linear-gradient(180deg, #0a1526 10%, #0b5d86 70%, #016f99 100%);
+}
+
+/* ---------- Text effects ---------- */
+
+/* Decode and Counter keep the real text in the DOM and put the animated text in
+   data-fx. While it is set, the real text is transparent and the animated text is
+   drawn over the host's box, so gradients line up and the layout never shifts. */
+.fx-host {
+  position: relative;
+}
+[data-fx] {
+  color: transparent;
+}
+[data-fx]::before {
+  content: attr(data-fx);
+  content: attr(data-fx) / "";
+  position: absolute;
+  inset: 0;
+  color: var(--color-cyan);
+  pointer-events: none;
+}
+:is(.text-gradient, .num-gradient):has([data-fx]) {
+  background: none;
+}
+:is(.text-gradient, .num-gradient) > [data-fx]::before {
+  background: var(--fx-fill);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  white-space: nowrap;
 }
 
 /* ---------- Panels ---------- */
