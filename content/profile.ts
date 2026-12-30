@@ -4,6 +4,12 @@
  */
 
 export const profile = {
+  /**
+   * Last time the home page content changed (YYYY-MM-DD), not counting case
+   * studies: bump it when you edit profile, experience, skills or badges. Used
+   * as dateModified in the JSON-LD and for the sitemap lastmod.
+   */
+  updated: "2026-12-01",
   name: "Nabil Takiyuddin",
   role: "MarTech & Analytics Manager",
   employer: "ReMotive Media",
@@ -17,6 +23,8 @@ export const profile = {
   email: "nabil.takiyuddin92@gmail.com",
   linkedin: "https://www.linkedin.com/in/nabil-takiyuddin-/",
   linkedinLabel: "linkedin.com/in/nabil-takiyuddin-",
+  /** Only used in the JSON-LD (sameAs). */
+  github: "https://github.com/nabiledler92",
   pitch:
     "I connect marketing technology, digital analytics, data engineering and applied AI: CRM and automation platforms, data pipelines, BigQuery models, automated dashboards and AI-assisted workflows.",
   /** Plain, fact-first answer to "who is Nabil Takiyuddin?" shown near the top of the home page. */

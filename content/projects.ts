@@ -22,8 +22,11 @@ export type CaseStudy = {
   code: string;
   title: string;
   shortTitle: string;
-  /** schema.org type used in JSON-LD. */
-  schemaType: "ScholarlyArticle" | "CreativeWork" | "Article";
+  /**
+   * schema.org type used in JSON-LD. Google's article features need "Article":
+   * they don't cover CreativeWork, or ScholarlyArticle on its own.
+   */
+  schemaType: "Article" | ["Article", "ScholarlyArticle"];
   course: { code: string; name: string };
   format: "Individual" | "Group";
   /** Human-readable label, e.g. "Dissertation" or "Group project". */
@@ -94,7 +97,7 @@ export const caseStudies: CaseStudy[] = [
     title:
       "Machine Learning-Based Sentiment Analysis for an Intelligent Decision Support System in Malaysian Kopi F&B SMEs",
     shortTitle: "Kopi sentiment analysis and decision support",
-    schemaType: "ScholarlyArticle",
+    schemaType: ["Article", "ScholarlyArticle"],
     course: { code: "DSC790", name: "Data Science Project" },
     format: "Individual",
     formatLabel: "Master's dissertation",
@@ -184,7 +187,7 @@ export const caseStudies: CaseStudy[] = [
     title:
       "Smart Crop Recommendation System: Complementing Sistem GeoTanaman by Jabatan Pertanian Malaysia",
     shortTitle: "Smart crop recommendation system",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "SYS751", name: "Advanced Decision Support Systems" },
     format: "Group",
     formatLabel: "Group project",
@@ -249,7 +252,7 @@ export const caseStudies: CaseStudy[] = [
     title:
       "The Rising of Food Insecurity: A Predictive Modeling for Production, Area Harvested and Yield Outcome",
     shortTitle: "Food insecurity predictive modelling",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "DSC761", name: "Advanced Data Science Technology" },
     format: "Group",
     formatLabel: "Group project",
@@ -326,7 +329,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-11-14",
     title: "Hive vs Spark SQL: Benchmarking Table Configurations and File Formats on Hadoop",
     shortTitle: "Hive vs Spark SQL benchmark",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "DSC761", name: "Advanced Data Science Technology" },
     format: "Individual",
     formatLabel: "Individual project",
@@ -378,7 +381,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-11-14",
     title: "Ant Colony Optimization for HRDC Auditor Scheduling and Routing",
     shortTitle: "ACO auditor scheduling and routing",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "ISC747", name: "Optimization with Nature-Inspired Computing" },
     format: "Group",
     formatLabel: "Group project",
@@ -432,7 +435,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-12-01",
     title: "MyFlood: Flood Depth and Loss Estimates for Malaysian Small Businesses, with a Gemini Assistant",
     shortTitle: "MyFlood flood risk platform",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "AI Builder Cup 2026", name: "Competition entry" },
     format: "Group",
     formatLabel: "Competition entry, team lead",
@@ -519,7 +522,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-11-21",
     title: "Sirr: A Private, Bilingual First Step into Male Fertility Care",
     shortTitle: "Sirr male fertility care prototype",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "Future Health Challenge 2026", name: "Challenge 01, Male Reproductive Health" },
     format: "Group",
     formatLabel: "Hackathon entry, team lead",
@@ -596,7 +599,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-11-27",
     title: "Governed Marketing Funnel Metrics on CRM Data with NVIDIA Auto Ontology, Tested for Answer Accuracy",
     shortTitle: "Auto Ontology for marketing and CRM",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "Independent project", name: "Marketing and CRM analytics" },
     format: "Individual",
     formatLabel: "Independent pilot",
@@ -685,7 +688,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-12-01",
     title: "Can You Trust a Marketing Mix Model? Benchmarking Meridian and PyMC-Marketing",
     shortTitle: "MMM benchmark: Meridian vs PyMC-Marketing",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "Independent project", name: "Marketing measurement" },
     format: "Individual",
     formatLabel: "Independent study",
@@ -772,7 +775,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-12-08",
     title: "Lead Tracking with Google Tag Manager: A/B Form Analytics, CRM Attribution and Offline Conversions",
     shortTitle: "GTM lead tracking and offline conversions",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "Client work", name: "Marketing tracking and measurement" },
     format: "Individual",
     formatLabel: "Agency client work, anonymised",
@@ -984,7 +987,7 @@ export const caseStudies: CaseStudy[] = [
     updated: "2026-12-29",
     title: "Mapping the Gaza War: A Research Dashboard That Separates Claims from Records",
     shortTitle: "Gaza war research dashboard",
-    schemaType: "CreativeWork",
+    schemaType: "Article",
     course: { code: "Independent research", name: "Gaza war dashboard" },
     format: "Individual",
     formatLabel: "Individual project",
