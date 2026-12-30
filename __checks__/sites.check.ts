@@ -1,4 +1,4 @@
-import { ApiCheck, AssertionBuilder, SlackAppAlertChannel } from "checkly/constructs";
+import { ApiCheck, AssertionBuilder, BrowserCheck, Frequency, SlackAppAlertChannel } from "checkly/constructs";
 
 const SITE = "https://nabil-takiyuddin.dev";
 const IDSS = "https://idss.nabil-takiyuddin.dev";
@@ -31,6 +31,15 @@ new ApiCheck("portfolio-home", {
       AssertionBuilder.textBody().contains("Nabil Takiyuddin"),
     ],
   },
+});
+
+// The check above reads the raw HTML; this one opens the page in a real browser
+// and catches animations that corrupt the name or numbers.
+new BrowserCheck("portfolio-home-rendered", {
+  name: "Portfolio: home page text in a browser",
+  frequency: Frequency.EVERY_3H,
+  alertChannels: [slackAlerts],
+  code: { entrypoint: "./home-rendered.spec.ts" },
 });
 
 new ApiCheck("portfolio-case-study", {
