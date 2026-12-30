@@ -6,6 +6,11 @@ import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
+/** Midnight in Malaysia (UTC+8): without a time zone, Google assumes Googlebot's. */
+function dateTime(day: string) {
+  return `${day}T00:00:00+08:00`;
+}
+
 export function personLd() {
   return {
     "@type": "Person",
@@ -23,7 +28,7 @@ export function personLd() {
     ],
     knowsAbout: [...profile.knowsAbout],
     knowsLanguage: profile.languages.map((l) => l.name),
-    sameAs: [profile.linkedin],
+    sameAs: [profile.linkedin, profile.github],
     address: {
       "@type": "PostalAddress",
       addressLocality: profile.location.locality,
@@ -52,6 +57,7 @@ export function homeLd() {
         url: SITE_URL,
         name: `${profile.name} | ${profile.role}`,
         inLanguage: "en",
+        dateModified: dateTime(profile.updated),
         isPartOf: { "@id": WEBSITE_ID },
         about: { "@id": PERSON_ID },
         mainEntity: { "@id": PERSON_ID },
@@ -79,8 +85,8 @@ export function caseStudyLd(cs: CaseStudy) {
         description: cs.summary,
         inLanguage: "en",
         keywords: cs.keywords.join(", "),
-        datePublished: cs.published,
-        dateModified: cs.updated,
+        datePublished: dateTime(cs.published),
+        dateModified: dateTime(cs.updated),
         image: absoluteUrl(`/projects/${cs.slug}/opengraph-image`),
         author: {
           "@type": "Person",
@@ -113,7 +119,7 @@ export function caseStudyLd(cs: CaseStudy) {
               name: cs.video.title,
               description: cs.video.note ?? cs.summary,
               thumbnailUrl: `https://i.ytimg.com/vi/${cs.video.youtubeId}/hqdefault.jpg`,
-              uploadDate: cs.video.uploadDate,
+              uploadDate: dateTime(cs.video.uploadDate),
               duration: cs.video.duration,
               embedUrl: `https://www.youtube-nocookie.com/embed/${cs.video.youtubeId}`,
               contentUrl: `https://www.youtube.com/watch?v=${cs.video.youtubeId}`,
@@ -162,8 +168,8 @@ export function articleLd(a: Article) {
         description: a.summary,
         inLanguage: "en",
         keywords: a.keywords.join(", "),
-        datePublished: a.published,
-        dateModified: a.updated,
+        datePublished: dateTime(a.published),
+        dateModified: dateTime(a.updated),
         image: absoluteUrl(`/articles/${a.slug}/opengraph-image`),
         author: { "@type": "Person", "@id": PERSON_ID, name: profile.name, url: SITE_URL },
         ...(a.caseStudy ? { about: { "@id": `${absoluteUrl(`/projects/${a.caseStudy}`)}#work` } } : {}),
