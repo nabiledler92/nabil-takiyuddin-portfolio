@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FeasibilityHeatmap, LowRoiChart, ScenarioChart } from "@/components/articles/mmm-benchmark/Charts";
+import { ArticleByline, ArticleSources, KeyFindings } from "@/components/articles/ArticleParts";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { getArticle } from "@/content/articles";
 import { profile } from "@/content/profile";
 import { getCaseStudy } from "@/content/projects";
-import { articleLd } from "@/lib/jsonld";
+import { articleLd, dateTime } from "@/lib/jsonld";
 import { SITE_NAME } from "@/lib/site";
 
 const SLUG = "mmm-benchmark-meridian-pymc";
@@ -26,8 +27,8 @@ export const metadata: Metadata = {
     title: article.metaTitle,
     description: article.metaDescription,
     authors: [profile.name],
-    publishedTime: article.published,
-    modifiedTime: article.updated,
+    publishedTime: dateTime(article.published),
+    modifiedTime: dateTime(article.updated),
   },
   twitter: { card: "summary_large_image", title: article.metaTitle, description: article.metaDescription },
 };
@@ -44,6 +45,7 @@ const toc = [
   { id: "playbook", label: "The playbook" },
   { id: "decisions", label: "Business decisions" },
   { id: "limits", label: "Limits" },
+  { id: "sources", label: "Sources" },
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -122,20 +124,7 @@ export default function MmmBenchmarkArticle() {
         </div>
 
         <header className="mt-10 sm:mt-14">
-          <p className="label rise flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="flex items-center gap-2 text-teal">
-              <span aria-hidden="true" className="blink size-1.5 rounded-full bg-teal shadow-[0_0_10px_var(--color-teal)]" />
-              Benchmark
-            </span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span>{article.date}</span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span>{profile.name}</span>
-          </p>
+          <ArticleByline article={article} kind="Benchmark" />
           <h1 className="mt-5 max-w-4xl font-display text-[2rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-5xl lg:text-[3.25rem]">
             {article.title}
           </h1>
@@ -145,7 +134,8 @@ export default function MmmBenchmarkArticle() {
           >
             {article.summary}
           </p>
-          <p className="rise mt-8 max-w-3xl rounded-xl border border-line bg-cyan/5 px-4 py-3 text-sm leading-relaxed text-soft">
+          <KeyFindings article={article} />
+          <p className="rise mt-5 max-w-3xl rounded-xl border border-line bg-cyan/5 px-4 py-3 text-sm leading-relaxed text-soft">
             <span className="font-semibold text-ink">About the data.</span> Every outcome in this article is simulated, so
             the true ROI is known and each tool can be scored. The second half uses the shape of a real campaign’s
             flighting, with streams simulated on top. No client name, artist, dates, spend or ad data appear here.
@@ -650,6 +640,10 @@ export default function MmmBenchmarkArticle() {
                 Built with Google Meridian 2.2 and PyMC-Marketing 0.19 (both open source). Not affiliated with or
                 endorsed by Google or PyMC Labs.
               </p>
+            </Section>
+
+            <Section id="sources" title="Sources and further reading">
+              <ArticleSources article={article} />
             </Section>
           </div>
         </div>

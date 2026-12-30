@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdstockChart, ComparisonChart, SaturationChart, TuningHeatmap } from "@/components/articles/mmm-sheets/Charts";
 import { seed1, seed1Fit } from "@/components/articles/mmm-sheets/data";
+import { ArticleByline, ArticleSources, KeyFindings } from "@/components/articles/ArticleParts";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { getArticle } from "@/content/articles";
 import { profile } from "@/content/profile";
 import { getCaseStudy } from "@/content/projects";
-import { articleLd } from "@/lib/jsonld";
+import { articleLd, dateTime } from "@/lib/jsonld";
 import { SITE_NAME } from "@/lib/site";
 import { trackAttrs } from "@/lib/track";
 
@@ -30,8 +31,8 @@ export const metadata: Metadata = {
     title: article.metaTitle,
     description: article.metaDescription,
     authors: [profile.name],
-    publishedTime: article.published,
-    modifiedTime: article.updated,
+    publishedTime: dateTime(article.published),
+    modifiedTime: dateTime(article.updated),
   },
   twitter: { card: "summary_large_image", title: article.metaTitle, description: article.metaDescription },
 };
@@ -48,6 +49,7 @@ const toc = [
   { id: "limits", label: "Where formulas break" },
   { id: "decisions", label: "Business decisions" },
   { id: "try", label: "Try it" },
+  { id: "sources", label: "Sources" },
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -152,20 +154,7 @@ export default function MmmSheetsArticle() {
         </div>
 
         <header className="mt-10 sm:mt-14">
-          <p className="label rise flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="flex items-center gap-2 text-teal">
-              <span aria-hidden="true" className="blink size-1.5 rounded-full bg-teal shadow-[0_0_10px_var(--color-teal)]" />
-              Use case
-            </span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span>{article.date}</span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span>{profile.name}</span>
-          </p>
+          <ArticleByline article={article} kind="Use case" />
           <h1 className="mt-5 max-w-4xl font-display text-[2rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-5xl lg:text-[3.25rem]">
             {article.title}
           </h1>
@@ -185,7 +174,8 @@ export default function MmmSheetsArticle() {
               </Link>
             </li>
           </ul>
-          <p className="rise mt-8 max-w-3xl rounded-xl border border-line bg-cyan/5 px-4 py-3 text-sm leading-relaxed text-soft">
+          <KeyFindings article={article} />
+          <p className="rise mt-5 max-w-3xl rounded-xl border border-line bg-cyan/5 px-4 py-3 text-sm leading-relaxed text-soft">
             <span className="font-semibold text-ink">About the data.</span> Everything here is simulated, so the true
             ROI of every channel is known and each answer can be scored. The workbook holds the same synthetic data
             (156 weeks, three channels) and opens in Google Sheets or Excel. It is a companion to{" "}
@@ -285,7 +275,10 @@ export default function MmmSheetsArticle() {
 
             <Section id="carryover" title="Step 1: carryover (adstock)">
               <P>
-                An ad doesn’t stop working the week it runs. People remember it, search later, come back. Adstock
+                An ad doesn’t stop working the week it runs. People remember it, search later, come back.{" "}
+                <a href="https://developers.google.com/meridian/docs/advanced-modeling/media-saturation-lagging" target="_blank" rel="noopener noreferrer" className={ext}>
+                  Adstock
+                </a>{" "}
                 captures that with one recursive formula, filled down the Model tab:
               </P>
               <Formula where="Model tab, columns B–D">{"=(1-decay)*spend this week + decay*adstock last week"}</Formula>
@@ -313,7 +306,11 @@ export default function MmmSheetsArticle() {
             <Section id="regression" title="Step 3: one regression with LINEST">
               <P>
                 With each channel turned into a 0-to-1 saturated series, revenue becomes a straight-line problem.
-                One array formula fits it on the first 143 weeks; the last 13 are held out to test prediction:
+                One array formula,{" "}
+                <a href="https://support.google.com/docs/answer/3094249" target="_blank" rel="noopener noreferrer" className={ext}>
+                  LINEST
+                </a>
+                , fits it on the first 143 weeks; the last 13 are held out to test prediction:
               </P>
               <Formula where="Results tab, yellow block">{"=LINEST(Model!M2:M144, Model!E2:L144, TRUE, TRUE)"}</Formula>
               <P>Three spreadsheet gotchas worth knowing before you trust the output:</P>
@@ -412,7 +409,15 @@ export default function MmmSheetsArticle() {
 
             <Section id="compare" title="How the spreadsheet compares with Meridian and PyMC-Marketing">
               <P>
-                I ran the spreadsheet model on the same 10 synthetic datasets as the benchmark, in three versions:{" "}
+                I ran the spreadsheet model on the same 10 synthetic datasets as the benchmark of{" "}
+                <a href="https://github.com/google/meridian" target="_blank" rel="noopener noreferrer" className={ext}>
+                  Meridian
+                </a>{" "}
+                and{" "}
+                <a href="https://github.com/pymc-labs/pymc-marketing" target="_blank" rel="noopener noreferrer" className={ext}>
+                  PyMC-Marketing
+                </a>
+                , in three versions:{" "}
                 <B>one guess</B> (decay 0.5 and K = average spend for every channel), <B>tuned</B> (the grid search,
                 which is what Solver does), and <B>true settings</B> (the simulator’s real decay and K, a ceiling
                 nobody can reach on real data).
@@ -577,6 +582,10 @@ export default function MmmSheetsArticle() {
                 simulator uses the same Hill curve, which flatters the “true settings” version. Not affiliated with or
                 endorsed by Google or PyMC Labs.
               </p>
+            </Section>
+
+            <Section id="sources" title="Sources and further reading">
+              <ArticleSources article={article} />
             </Section>
           </div>
         </div>

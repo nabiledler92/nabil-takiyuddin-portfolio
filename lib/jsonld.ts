@@ -1,13 +1,13 @@
-import type { Article } from "@/content/articles";
+import { CHART_RATIOS, type Article } from "@/content/articles";
 import { profile } from "@/content/profile";
-import type { CaseStudy } from "@/content/projects";
+import { getCaseStudy, type CaseStudy } from "@/content/projects";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 /** Midnight in Malaysia (UTC+8): without a time zone, Google assumes Googlebot's. */
-function dateTime(day: string) {
+export function dateTime(day: string) {
   return `${day}T00:00:00+08:00`;
 }
 
@@ -156,6 +156,8 @@ export function caseStudyLd(cs: CaseStudy) {
 
 export function articleLd(a: Article) {
   const url = absoluteUrl(`/articles/${a.slug}`);
+  const cs = a.caseStudy ? getCaseStudy(a.caseStudy) : undefined;
+  const person = { "@type": "Person", "@id": PERSON_ID, name: profile.name, url: SITE_URL };
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -170,9 +172,23 @@ export function articleLd(a: Article) {
         keywords: a.keywords.join(", "),
         datePublished: dateTime(a.published),
         dateModified: dateTime(a.updated),
-        image: absoluteUrl(`/articles/${a.slug}/opengraph-image`),
-        author: { "@type": "Person", "@id": PERSON_ID, name: profile.name, url: SITE_URL },
-        ...(a.caseStudy ? { about: { "@id": `${absoluteUrl(`/projects/${a.caseStudy}`)}#work` } } : {}),
+        image: CHART_RATIOS.map((r) => absoluteUrl(`/images/articles/${a.slug}/chart-${r}.png`)),
+        author: person,
+        publisher: person,
+        about: [
+          ...a.topics.map((t) => ({ "@type": "Thing", name: t.name, sameAs: t.url })),
+          ...(cs
+            ? [
+                {
+                  "@type": "CreativeWork",
+                  "@id": `${absoluteUrl(`/projects/${cs.slug}`)}#work`,
+                  name: cs.title,
+                  url: absoluteUrl(`/projects/${cs.slug}`),
+                },
+              ]
+            : []),
+        ],
+        citation: a.sources.map((s) => ({ "@type": "CreativeWork", name: s.name, url: s.url })),
         isPartOf: { "@type": "WebSite", "@id": WEBSITE_ID, url: SITE_URL, name: SITE_NAME },
       },
       {

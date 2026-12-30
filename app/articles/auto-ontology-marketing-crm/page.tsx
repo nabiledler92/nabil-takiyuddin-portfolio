@@ -5,12 +5,13 @@ import { ChannelChart, RunStrips, WonDateChart } from "@/components/articles/aut
 import { Architecture } from "@/components/articles/auto-ontology/Architecture";
 import { CompileChart, KumoChart, QuestionSetsChart, SpeedChart } from "@/components/articles/auto-ontology/ResultCharts";
 import { rawSources, sample } from "@/components/articles/auto-ontology/data";
+import { ArticleByline, ArticleSources, KeyFindings } from "@/components/articles/ArticleParts";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/Icons";
 import { JsonLd } from "@/components/JsonLd";
 import { getArticle } from "@/content/articles";
 import { profile } from "@/content/profile";
 import { getCaseStudy } from "@/content/projects";
-import { articleLd } from "@/lib/jsonld";
+import { articleLd, dateTime } from "@/lib/jsonld";
 import { SITE_NAME } from "@/lib/site";
 import { trackAttrs } from "@/lib/track";
 import graphImg from "@/public/images/articles/auto-ontology/01-semantic-graph.jpg";
@@ -36,8 +37,8 @@ export const metadata: Metadata = {
     title: article.metaTitle,
     description: article.metaDescription,
     authors: [profile.name],
-    publishedTime: article.published,
-    modifiedTime: article.updated,
+    publishedTime: dateTime(article.published),
+    modifiedTime: dateTime(article.updated),
   },
   twitter: { card: "summary_large_image", title: article.metaTitle, description: article.metaDescription },
 };
@@ -54,6 +55,7 @@ const toc = [
   { id: "lessons", label: "Lessons" },
   { id: "limits", label: "Limits" },
   { id: "reproduce", label: "Reproduce it" },
+  { id: "sources", label: "Sources" },
 ];
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -141,20 +143,7 @@ export default function AutoOntologyArticle() {
         </div>
 
         <header className="mt-10 sm:mt-14">
-          <p className="label rise flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="flex items-center gap-2 text-teal">
-              <span aria-hidden="true" className="blink size-1.5 rounded-full bg-teal shadow-[0_0_10px_var(--color-teal)]" />
-              Use case
-            </span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span>{article.date}</span>
-            <span aria-hidden="true" className="text-line-strong">
-              /
-            </span>
-            <span>{profile.name}</span>
-          </p>
+          <ArticleByline article={article} kind="Use case" />
           <h1 className="mt-5 max-w-4xl font-display text-[2rem] leading-[1.06] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-5xl lg:text-[3.25rem]">
             {article.title}
           </h1>
@@ -177,7 +166,8 @@ export default function AutoOntologyArticle() {
               </a>
             </li>
           </ul>
-          <p className="rise mt-8 max-w-3xl rounded-xl border border-line bg-cyan/5 px-4 py-3 text-sm leading-relaxed text-soft">
+          <KeyFindings article={article} />
+          <p className="rise mt-5 max-w-3xl rounded-xl border border-line bg-cyan/5 px-4 py-3 text-sm leading-relaxed text-soft">
             <span className="font-semibold text-ink">About the data.</span> The pilot ran on a real CRM export from an
             anonymous B2B services company. Nothing from that export appears here: from the real data I only report test
             scores, such as how many answers were right and how long they took. Every chart of data values, every table
@@ -630,6 +620,10 @@ export default function AutoOntologyArticle() {
               <p className="max-w-3xl text-sm leading-relaxed text-muted">
                 Built on NVIDIA Auto Ontology (Apache-2.0). Not affiliated with or endorsed by NVIDIA or Kumo.
               </p>
+            </Section>
+
+            <Section id="sources" title="Sources and further reading">
+              <ArticleSources article={article} />
             </Section>
           </div>
         </div>
