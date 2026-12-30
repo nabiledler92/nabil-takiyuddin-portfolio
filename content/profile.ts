@@ -31,7 +31,7 @@ export const profile = {
       id: "google_developer",
       name: "Google Developer",
       label: "Badges and learning profile",
-      url: "https://me.developers.google.com/u/108731640885852802864",
+      url: "https://g.dev/nabil-takiyuddin",
     },
     {
       id: "kaggle",
