@@ -79,6 +79,20 @@ export function Footer() {
                 LinkedIn<span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
+            {profile.profiles.map((p) => (
+              <li key={p.id}>
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noopener noreferrer me"
+                  className="text-soft transition-colors hover:text-cyan"
+                  {...trackAttrs("contact_click", { contact_type: p.id, click_location: "footer" })}
+                >
+                  {p.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
             <li>
               <Link href="/#contact" className="text-soft transition-colors hover:text-cyan">
                 Contact form

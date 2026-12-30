@@ -62,6 +62,7 @@ export function GET() {
     `- Website: ${SITE_URL}`,
     `- Email: ${profile.email}`,
     `- LinkedIn: ${profile.linkedin}`,
+    ...profile.profiles.map((p) => `- ${p.name}: ${p.url}`),
     "",
   ];
 

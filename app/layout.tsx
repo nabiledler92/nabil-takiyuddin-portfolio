@@ -102,7 +102,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <HudNav email={profile.email} linkedin={profile.linkedin} />
         <main id="main">{children}</main>
         <Footer />
-        <CommandPalette cases={paletteCases} email={profile.email} linkedin={profile.linkedin} />
+        <CommandPalette
+          cases={paletteCases}
+          email={profile.email}
+          linkedin={profile.linkedin}
+          profiles={profile.profiles}
+        />
         <RevealObserver />
         <ClickTracker />
         <WebMcpTools topics={projectTags} />

@@ -28,7 +28,7 @@ export function personLd() {
     ],
     knowsAbout: [...profile.knowsAbout],
     knowsLanguage: profile.languages.map((l) => l.name),
-    sameAs: [profile.linkedin, profile.github],
+    sameAs: [profile.linkedin, profile.github, ...profile.profiles.map((p) => p.url)],
     address: {
       "@type": "PostalAddress",
       addressLocality: profile.location.locality,
